@@ -936,6 +936,62 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                 </div>
               </div>
 
+              {/* Rincian Metrik Interaksi (Likes, Comments, Saves, Shares) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Likes (Realtime)</label>
+                  <input
+                    type="number"
+                    placeholder="Auto / custom"
+                    value={editingPost.likesRealtime ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? undefined : Number(e.target.value);
+                      setEditingPost(prev => prev ? { ...prev, likesRealtime: val } : null);
+                    }}
+                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Comments (Realtime)</label>
+                  <input
+                    type="number"
+                    placeholder="Auto / custom"
+                    value={editingPost.commentsRealtime ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? undefined : Number(e.target.value);
+                      setEditingPost(prev => prev ? { ...prev, commentsRealtime: val } : null);
+                    }}
+                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Saves (Realtime)</label>
+                  <input
+                    type="number"
+                    placeholder="Auto / custom"
+                    value={editingPost.savesRealtime ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? undefined : Number(e.target.value);
+                      setEditingPost(prev => prev ? { ...prev, savesRealtime: val } : null);
+                    }}
+                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Shares (Realtime)</label>
+                  <input
+                    type="number"
+                    placeholder="Auto / custom"
+                    value={editingPost.sharesRealtime ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? undefined : Number(e.target.value);
+                      setEditingPost(prev => prev ? { ...prev, sharesRealtime: val } : null);
+                    }}
+                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
               {/* Religious momentum association */}
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase">Sangkutkan dengan Momentum Hari Besar Islam</label>

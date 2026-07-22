@@ -142,21 +142,33 @@ Ada hal spesifik dari performa kedua platform ini yang ingin Anda diskusikan? Co
     );
   }
 
-  // Calculate realistic metric fallbacks if not defined
+  // Calculate dynamic metrics bounded by actual post viewsRealtime
   function getLikes(post: ContentPost): number {
-    return post.likesRealtime ?? Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.8);
+    if (post.likesRealtime !== undefined && post.likesRealtime <= post.viewsRealtime) {
+      return post.likesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.8);
   }
 
   function getComments(post: ContentPost): number {
-    return post.commentsRealtime ?? Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.1);
+    if (post.commentsRealtime !== undefined && post.commentsRealtime <= post.viewsRealtime) {
+      return post.commentsRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.1);
   }
 
   function getSaves(post: ContentPost): number {
-    return post.savesRealtime ?? Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.07);
+    if (post.savesRealtime !== undefined && post.savesRealtime <= post.viewsRealtime) {
+      return post.savesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.07);
   }
 
   function getShares(post: ContentPost): number {
-    return post.sharesRealtime ?? Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.03);
+    if (post.sharesRealtime !== undefined && post.sharesRealtime <= post.viewsRealtime) {
+      return post.sharesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.03);
   }
 
   function formatDate(dateStr: string) {
@@ -193,18 +205,18 @@ Ada hal spesifik dari performa kedua platform ini yang ingin Anda diskusikan? Co
     }
   };
 
-  // Simulate cross-platform twin upload
+  // Simulate cross-platform twin upload proportionally from source post
   const handleSimulateTwin = (platformToCreate: Platform) => {
     if (!onAddPost) return;
 
     const sourcePost = platformToCreate === 'tiktok' ? instagramPost : tiktokPost;
     if (!sourcePost) return;
 
-    // Create realistic twin metrics
-    const multiplier = platformToCreate === 'tiktok' ? 2.5 : 0.4; // TikTok typically gets more views
-    const baseViews = Math.max(30000, Math.floor(sourcePost.views1Week * multiplier));
-    const baseViewsRt = Math.max(35000, Math.floor(sourcePost.viewsRealtime * multiplier));
-    const engagement = Number((sourcePost.engagementRealtime * (platformToCreate === 'tiktok' ? 1.1 : 0.8)).toFixed(1));
+    // Create twin metrics directly scaled from source post without artificial hardcoded minimums
+    const multiplier = platformToCreate === 'tiktok' ? 1.5 : 0.7;
+    const baseViews = Math.floor(sourcePost.views1Week * multiplier);
+    const baseViewsRt = Math.floor(sourcePost.viewsRealtime * multiplier);
+    const engagement = Number((sourcePost.engagementRealtime * (platformToCreate === 'tiktok' ? 1.05 : 0.95)).toFixed(1));
 
     const twinPost: ContentPost = {
       id: `twin-${platformToCreate}-${Date.now()}`,

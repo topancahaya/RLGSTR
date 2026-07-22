@@ -539,6 +539,33 @@ export const CONTENT_POSTS: ContentPost[] = [
       name: 'Maulid Nabi Muhammad SAW 1448 H',
       relevance: 'Visual estetis ucapan Maulid dengan tipografi elegan.'
     }
+  },
+  {
+    id: 'post-tk-5-twin',
+    title: 'Lentera Hati: Hikmah Kelahiran Sang Pencerah 🌸',
+    platform: 'tiktok',
+    postedAt: '2026-09-24',
+    thumbnail: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150',
+    views1Week: 320000,
+    viewsRealtime: 350000,
+    engagement1Week: 6.2,
+    engagementRealtime: 6.5,
+    followers1Week: 820,
+    followersRealtime: 960,
+    likesRealtime: 18200,
+    commentsRealtime: 1450,
+    savesRealtime: 2100,
+    sharesRealtime: 1210,
+    likes1Week: 16800,
+    comments1Week: 1300,
+    saves1Week: 1900,
+    shares1Week: 1050,
+    isFeatured: false,
+    type: 'video',
+    islamicEvent: {
+      name: 'Maulid Nabi Muhammad SAW 1448 H',
+      relevance: 'Diunggah bersamaan di TikTok Video dengan format video pendek.'
+    }
   }
 ];
 
