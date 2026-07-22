@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ContentPost, Platform } from '../types';
 import {
   Smartphone,
@@ -35,16 +35,32 @@ interface ChatMessage {
 }
 
 export default function IndividualContentAnalysis({ posts, onUpdateThumbnail, onAddPost }: IndividualContentAnalysisProps) {
-  // Extract unique post titles
-  const sortedPosts = [...posts].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
-  const uniqueTitles = Array.from(new Set(sortedPosts.map(p => p.title)));
+  // Extract unique post titles reactively with useMemo to avoid infinite render loops
+  const sortedPosts = useMemo(() => {
+    return [...posts].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+  }, [posts]);
+
+  const uniqueTitles = useMemo(() => {
+    return Array.from(new Set(sortedPosts.map(p => p.title)));
+  }, [sortedPosts]);
   
-  const [selectedTitle, setSelectedTitle] = useState<string>(uniqueTitles[0] || '');
+  const [selectedTitle, setSelectedTitle] = useState<string>('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [userInput, setUserInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isChatCollapsed, setIsChatCollapsed] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Sync selectedTitle if it is no longer in uniqueTitles or is empty
+  useEffect(() => {
+    if (uniqueTitles.length > 0) {
+      if (!selectedTitle || !uniqueTitles.includes(selectedTitle)) {
+        setSelectedTitle(uniqueTitles[0]);
+      }
+    } else {
+      setSelectedTitle('');
+    }
+  }, [uniqueTitles, selectedTitle]);
 
   // Thumbnail URL states
   const [showUrlInputMap, setShowUrlInputMap] = useState<Record<string, boolean>>({});
@@ -54,7 +70,9 @@ export default function IndividualContentAnalysis({ posts, onUpdateThumbnail, on
   const tiktokPost = sortedPosts.find(p => p.title === selectedTitle && p.platform === 'tiktok');
   const instagramPost = sortedPosts.find(p => p.title === selectedTitle && p.platform === 'instagram');
 
-  // Trigger chat initialization when selected title changes
+  const prevTitleRef = useRef(selectedTitle);
+
+  // Trigger chat initialization or greeting update when selected title or metrics change
   useEffect(() => {
     if (selectedTitle) {
       const activePlatforms: string[] = [];
@@ -89,14 +107,28 @@ ${summaryText}
 
 Ada hal spesifik dari performa kedua platform ini yang ingin Anda diskusikan? Coba tanyakan hal seperti **"mengapa performa di TikTok lebih tinggi dari Instagram"**, **"bagaimana mendongkrak share"**, atau **"rekomendasi taktis momentum islami"**!`;
 
-      setMessages([
-        {
-          role: 'assistant',
-          content: greetingContent
-        }
-      ]);
+      const titleChanged = prevTitleRef.current !== selectedTitle;
+      prevTitleRef.current = selectedTitle;
+
+      if (titleChanged) {
+        setMessages([
+          {
+            role: 'assistant',
+            content: greetingContent
+          }
+        ]);
+      } else {
+        setMessages(prev => {
+          if (prev.length === 0) {
+            return [{ role: 'assistant', content: greetingContent }];
+          }
+          const updated = [...prev];
+          updated[0] = { role: 'assistant', content: greetingContent };
+          return updated;
+        });
+      }
     }
-  }, [selectedTitle, tiktokPost?.id, instagramPost?.id]);
+  }, [selectedTitle, tiktokPost, instagramPost]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });

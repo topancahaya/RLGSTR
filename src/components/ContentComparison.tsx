@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ContentPost } from '../types';
 import {
   BarChart,
@@ -171,6 +171,17 @@ export default function ContentComparison({ posts, onUpdateThumbnail }: ContentC
   const [selectedId, setSelectedId] = useState<string>(
     sortedPosts[0]?.id || ''
   );
+
+  // Sync selectedId with available posts
+  useEffect(() => {
+    if (sortedPosts.length > 0) {
+      if (!selectedId || !sortedPosts.some(p => p.id === selectedId)) {
+        setSelectedId(sortedPosts[0].id);
+      }
+    } else {
+      setSelectedId('');
+    }
+  }, [sortedPosts, selectedId]);
 
   const currentPost = useMemo(() => {
     return sortedPosts.find((p) => p.id === selectedId) || sortedPosts[0] || null;
