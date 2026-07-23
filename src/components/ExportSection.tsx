@@ -21,13 +21,53 @@ export default function ExportSection({ posts, dailyData, dateRange, selectedPla
     setTimeout(() => setShowStatus(null), 3000);
   };
 
+  // Helper functions for interaction metric calculations
+  function getLikes(post: ContentPost): number {
+    if (post.likesRealtime !== undefined && post.likesRealtime <= post.viewsRealtime) {
+      return post.likesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.8);
+  }
+
+  function getComments(post: ContentPost): number {
+    if (post.commentsRealtime !== undefined && post.commentsRealtime <= post.viewsRealtime) {
+      return post.commentsRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.1);
+  }
+
+  function getSaves(post: ContentPost): number {
+    if (post.savesRealtime !== undefined && post.savesRealtime <= post.viewsRealtime) {
+      return post.savesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.07);
+  }
+
+  function getShares(post: ContentPost): number {
+    if (post.sharesRealtime !== undefined && post.sharesRealtime <= post.viewsRealtime) {
+      return post.sharesRealtime;
+    }
+    return Math.floor(post.viewsRealtime * (post.engagementRealtime / 100) * 0.03);
+  }
+
+  function calculateER(post: ContentPost): number {
+    if (!post || !post.viewsRealtime || post.viewsRealtime === 0) return 0;
+    const likes = getLikes(post);
+    const comments = getComments(post);
+    const saves = getSaves(post);
+    const shares = getShares(post);
+    const totalInteractions = likes + comments + saves + shares;
+    const er = (totalInteractions / post.viewsRealtime) * 100;
+    return Number(er.toFixed(2));
+  }
+
   // 1. Export content stats to CSV Format
   const handleExportCSV = () => {
     setIsExportingCSV(true);
     try {
-      // Create CSV content headers
-      let csvContent = "data:text/csv;charset=utf-8,";
-      csvContent += "ID,Judul Konten,Platform,Format,Views (1-Week),Views (Realtime),Engagement (1-Week %),Engagement (Realtime %),Follower Gain (1-Week),Follower Gain (Realtime),Momentum Islami,Status Anomali\n";
+      // Create CSV content headers with UTF-8 BOM
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+      csvContent += "ID,Judul Konten,Platform,Format,Tanggal Unggah,Views (1-Week),Views (Realtime),Likes,Comments,Shares,Saves,Engagement Rate ER (%),Follower Gain (1-Week),Follower Gain (Realtime),Momentum Islami,Status Anomali\n";
 
       // Filter posts based on active selections
       const filtered = posts.filter(post => selectedPlatform === 'all' || post.platform === selectedPlatform);
@@ -37,18 +77,24 @@ export default function ExportSection({ posts, dailyData, dateRange, selectedPla
         const islamicEvent = post.islamicEvent ? post.islamicEvent.name : "N/A";
         const anomaly = post.anomaly ? post.anomaly.description.replace(/"/g, '""') : "Normal";
         
-        csvContent += `"${post.id}","${titleEscaped}","${post.platform}","${post.type}",${post.views1Week},${post.viewsRealtime},${post.engagement1Week},${post.engagementRealtime},${post.followers1Week},${post.followersRealtime},"${islamicEvent}","${anomaly}"\n`;
+        const likes = getLikes(post);
+        const comments = getComments(post);
+        const shares = getShares(post);
+        const saves = getSaves(post);
+        const er = calculateER(post);
+
+        csvContent += `"${post.id}","${titleEscaped}","${post.platform}","${post.type}","${post.postedAt}",${post.views1Week},${post.viewsRealtime},${likes},${comments},${shares},${saves},${er},${post.followers1Week},${post.followersRealtime},"${islamicEvent}","${anomaly}"\n`;
       });
 
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `SocioScope_Laporan_Bulanan_${dateRange.start}_ke_${dateRange.end}.csv`);
+      link.setAttribute("download", `RLGSTR_Laporan_Bulanan_${dateRange.start}_ke_${dateRange.end}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      triggerStatus("CSV Laporan berhasil diunduh!");
+      triggerStatus("CSV Laporan berhasil diunduh dengan metrik interaksi lengkap!");
     } catch (err) {
       console.error(err);
     } finally {

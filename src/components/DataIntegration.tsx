@@ -83,6 +83,10 @@ export default function DataIntegration({ posts, onAddPost }: DataIntegrationPro
     { key: 'type', label: 'Format Konten', required: false, desc: 'video, reel, carousel, atau photo' },
     { key: 'views1Week', label: 'Views (1 Minggu)', required: false, desc: 'Angka penayangan awal' },
     { key: 'viewsRealtime', label: 'Views (Realtime)', required: false, desc: 'Angka penayangan realtime' },
+    { key: 'likesRealtime', label: 'Likes', required: false, desc: 'Jumlah suka / likes' },
+    { key: 'commentsRealtime', label: 'Comments', required: false, desc: 'Jumlah komentar' },
+    { key: 'sharesRealtime', label: 'Shares', required: false, desc: 'Jumlah dibagikan' },
+    { key: 'savesRealtime', label: 'Saves', required: false, desc: 'Jumlah disimpan' },
     { key: 'engagement1Week', label: 'Engagement 1-Wk (%)', required: false, desc: 'Persentase interaksi' },
     { key: 'engagementRealtime', label: 'Engagement Realtime (%)', required: false, desc: 'Persentase interaksi realtime' },
     { key: 'followers1Week', label: 'Follower Gain 1-Wk', required: false, desc: 'Jumlah pengikut baru' },
@@ -399,6 +403,11 @@ export default function DataIntegration({ posts, onAddPost }: DataIntegrationPro
       const followers1Week = parseNum('followers1Week', Math.floor(views1Week * 0.008));
       const followersRealtime = parseNum('followersRealtime', Math.floor(viewsRealtime * 0.008));
 
+      const likesRealtime = parseNum('likesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.8));
+      const commentsRealtime = parseNum('commentsRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.1));
+      const sharesRealtime = parseNum('sharesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.03));
+      const savesRealtime = parseNum('savesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.07));
+
       // Islamic Event
       const eventCol = mapping['islamicEvent'];
       const rawEvent = eventCol !== undefined && eventCol < line.length ? line[eventCol].trim() : '';
@@ -417,6 +426,10 @@ export default function DataIntegration({ posts, onAddPost }: DataIntegrationPro
         engagementRealtime,
         followers1Week,
         followersRealtime,
+        likesRealtime,
+        commentsRealtime,
+        sharesRealtime,
+        savesRealtime,
         isFeatured: true,
         type,
         islamicEvent: rawEvent ? {
