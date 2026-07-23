@@ -1,6 +1,6 @@
 import React, { useState, FormEvent } from 'react';
 import { ContentPost, Platform } from '../types';
-import { Search, Info, AlertTriangle, Filter, Plus, Calendar, Sparkles, Check, Trash2, Edit } from 'lucide-react';
+import { Search, Info, AlertTriangle, Filter, Plus, Calendar, Sparkles, Check, Trash2, Edit, Upload, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
 
 interface ContentListProps {
   posts: ContentPost[];
@@ -8,6 +8,15 @@ interface ContentListProps {
   onDeletePost: (id: string) => void;
   onEditPost: (editedPost: ContentPost) => void;
 }
+
+const PRESET_THUMBNAILS = [
+  { label: 'Kuliner / Food', url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150' },
+  { label: 'Fashion / OOTD', url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=150' },
+  { label: 'Masjid / Religi', url: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=150' },
+  { label: 'Wisata / Travel', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150' },
+  { label: 'Lentera / Malam', url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=150' },
+  { label: 'Al-Qur\'an / Doa', url: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=150' },
+];
 
 export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost }: ContentListProps) {
   // Filters state
@@ -23,6 +32,7 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
   const [newTitle, setNewTitle] = useState('');
   const [newPlatform, setNewPlatform] = useState<Platform>('tiktok');
   const [newType, setNewType] = useState<'video' | 'reel' | 'carousel' | 'photo'>('video');
+  const [newThumbnail, setNewThumbnail] = useState('');
   const [newViews1Week, setNewViews1Week] = useState('');
   const [newViewsReal, setNewViewsReal] = useState('');
   const [newEng1Week, setNewEng1Week] = useState('');
@@ -40,6 +50,17 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
 
   // Edit content state
   const [editingPost, setEditingPost] = useState<ContentPost | null>(null);
+
+  // Helper for reading file uploads as base64 Data URLs
+  const handleFileUpload = (file: File, callback: (url: string) => void) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        callback(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Quick simulation template for bulk adding
   const handleSimulateBulk = () => {
@@ -236,9 +257,11 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
       title: newTitle,
       platform: newPlatform,
       postedAt: new Date().toISOString().split('T')[0],
-      thumbnail: newPlatform === 'tiktok' 
-        ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150' 
-        : 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=150',
+      thumbnail: newThumbnail.trim() 
+        ? newThumbnail.trim() 
+        : (newPlatform === 'tiktok' 
+            ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150' 
+            : 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=150'),
       views1Week: Number(newViews1Week) || 120000,
       viewsRealtime: Number(newViewsReal) || 150000,
       engagement1Week: Number(newEng1Week) || 5.2,
@@ -263,6 +286,7 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
     
     // Reset form
     setNewTitle('');
+    setNewThumbnail('');
     setNewViews1Week('');
     setNewViewsReal('');
     setNewEng1Week('');
@@ -451,7 +475,7 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                     {/* Content / Detail Post */}
                     <td className="p-4 max-w-sm">
                       <div className="flex items-start gap-3">
-                        <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-100 dark:border-slate-800">
+                        <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-100 dark:border-slate-800 group/thumb">
                           <img
                             src={post.thumbnail}
                             alt={post.title}
@@ -463,6 +487,27 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                           }`}>
                             {post.platform === 'tiktok' ? 'TT' : 'IG'}
                           </span>
+
+                          {/* Quick Hover Thumbnail Overlay */}
+                          <label
+                            className="absolute inset-0 bg-black/75 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer z-10"
+                            title="Klik untuk ganti gambar thumbnail"
+                          >
+                            <Upload className="h-3.5 w-3.5 text-white" />
+                            <span className="text-[7px] text-white font-bold uppercase tracking-tight mt-0.5">Ganti</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  handleFileUpload(e.target.files[0], (url) => {
+                                    onEditPost({ ...post, thumbnail: url });
+                                  });
+                                }
+                              }}
+                              className="hidden"
+                            />
+                          </label>
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -591,6 +636,83 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900"
                 />
+              </div>
+
+              {/* Thumbnail Selector */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
+                  Thumbnail / Gambar Sampul Konten
+                </label>
+                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                  {/* Live Preview */}
+                  <div className="relative h-16 w-16 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center">
+                    {newThumbnail ? (
+                      <img
+                        src={newThumbnail}
+                        alt="Preview thumbnail"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-slate-400 text-center">
+                        <ImageIcon className="h-5 w-5 stroke-1" />
+                        <span className="text-[8px] mt-0.5">Preset / URL</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Controls */}
+                  <div className="flex-1 w-full space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        placeholder="Paste URL gambar (https://...)"
+                        value={newThumbnail}
+                        onChange={(e) => setNewThumbnail(e.target.value)}
+                        className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                      />
+                      
+                      {/* Upload File Button */}
+                      <label className="shrink-0 flex items-center gap-1 cursor-pointer bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold px-3 py-1.5 rounded-lg border border-indigo-200/60 dark:border-indigo-800/40 text-xs transition-colors">
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files[0]) {
+                              handleFileUpload(e.target.files[0], setNewThumbnail);
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    {/* Preset Chips */}
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                        Atau Pilih Preset Gambar:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PRESET_THUMBNAILS.map((preset, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setNewThumbnail(preset.url)}
+                            className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition-colors ${
+                              newThumbnail === preset.url
+                                ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
+                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Platform and Type */}
@@ -800,6 +922,85 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                   onChange={(e) => setEditingPost(prev => prev ? { ...prev, title: e.target.value } : null)}
                   className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900"
                 />
+              </div>
+
+              {/* Thumbnail Selector */}
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
+                  Thumbnail / Gambar Sampul Konten
+                </label>
+                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                  {/* Live Preview */}
+                  <div className="relative h-16 w-16 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center">
+                    {editingPost.thumbnail ? (
+                      <img
+                        src={editingPost.thumbnail}
+                        alt="Preview thumbnail"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-slate-400 text-center">
+                        <ImageIcon className="h-5 w-5 stroke-1" />
+                        <span className="text-[8px] mt-0.5">Preset / URL</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Controls */}
+                  <div className="flex-1 w-full space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        placeholder="Paste URL gambar (https://...)"
+                        value={editingPost.thumbnail || ''}
+                        onChange={(e) => setEditingPost(prev => prev ? { ...prev, thumbnail: e.target.value } : null)}
+                        className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                      />
+                      
+                      {/* Upload File Button */}
+                      <label className="shrink-0 flex items-center gap-1 cursor-pointer bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 font-bold px-3 py-1.5 rounded-lg border border-indigo-200/60 dark:border-indigo-800/40 text-xs transition-colors">
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files[0]) {
+                              handleFileUpload(e.target.files[0], (url) => {
+                                setEditingPost(prev => prev ? { ...prev, thumbnail: url } : null);
+                              });
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    {/* Preset Chips */}
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                        Atau Pilih Preset Gambar:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PRESET_THUMBNAILS.map((preset, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setEditingPost(prev => prev ? { ...prev, thumbnail: preset.url } : null)}
+                            className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition-colors ${
+                              editingPost.thumbnail === preset.url
+                                ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
+                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Platform and Type */}

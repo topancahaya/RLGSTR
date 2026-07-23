@@ -7,9 +7,9 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtext: string;
-  trendPercentage: number; // positive or negative
+  trendPercentage: number;
   icon: ReactNode;
-  colorClass: string; // e.g., 'blue', 'purple', 'emerald'
+  colorClass: string;
   onCardClick?: () => void;
   isActive?: boolean;
 }
@@ -27,25 +27,25 @@ export default function MetricCard({
 }: MetricCardProps) {
   const isPositive = trendPercentage >= 0;
 
-  // Theme color maps
-  const colorMaps: Record<string, { bg: string; text: string; border: string; accent: string }> = {
+  // Edgy theme color maps
+  const colorMaps: Record<string, { bg: string; text: string; border: string; highlight: string }> = {
     views: {
-      bg: 'bg-indigo-50/50 dark:bg-indigo-950/20',
-      text: 'text-indigo-600 dark:text-indigo-400',
-      border: 'border-indigo-100 dark:border-indigo-900/30',
-      accent: 'indigo',
+      bg: 'bg-[#00f5ff]/10',
+      text: 'text-[#00f5ff]',
+      border: 'border-[#00f5ff]/40',
+      highlight: '#00f5ff',
     },
     engagement: {
-      bg: 'bg-emerald-50/50 dark:bg-emerald-950/20',
-      text: 'text-emerald-600 dark:text-emerald-400',
-      border: 'border-emerald-100 dark:border-emerald-900/30',
-      accent: 'emerald',
+      bg: 'bg-[#d0ff00]/10',
+      text: 'text-[#d0ff00]',
+      border: 'border-[#d0ff00]/40',
+      highlight: '#d0ff00',
     },
     followers: {
-      bg: 'bg-rose-50/50 dark:bg-rose-950/20',
-      text: 'text-rose-600 dark:text-rose-400',
-      border: 'border-rose-100 dark:border-rose-900/30',
-      accent: 'rose',
+      bg: 'bg-[#ff007f]/10',
+      text: 'text-[#ff007f]',
+      border: 'border-[#ff007f]/40',
+      highlight: '#ff007f',
     },
   };
 
@@ -54,38 +54,39 @@ export default function MetricCard({
   return (
     <motion.div
       id={`metric-card-${id}`}
-      whileHover={{ y: -2 }}
+      whileHover={{ y: -3 }}
       whileTap={{ scale: 0.98 }}
       onClick={onCardClick}
-      className={`relative overflow-hidden rounded-2xl border p-6 transition-all duration-300 cursor-pointer ${
+      className={`relative overflow-hidden rounded-xl border-2 p-5 transition-all duration-300 cursor-pointer shadow-md ${
         isActive
-          ? 'border-indigo-500 dark:border-indigo-400 ring-2 ring-indigo-500/20 dark:ring-indigo-400/20 bg-white dark:bg-slate-900'
-          : 'border-slate-100 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/50 backdrop-blur-md'
+          ? 'border-[#d0ff00] bg-white dark:bg-[#0d0e14] ring-2 ring-[#d0ff00]/20'
+          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0d0e14] hover:border-zinc-400 dark:hover:border-zinc-700'
       }`}
     >
-      {/* Decorative Accent Glow */}
-      {isActive && (
-        <div className={`absolute -right-12 -top-12 h-24 w-24 rounded-full blur-2xl opacity-20 ${
-          colorClass === 'views' ? 'bg-indigo-500' : colorClass === 'engagement' ? 'bg-emerald-500' : 'bg-rose-500'
-        }`} />
-      )}
+      {/* Top Accent Line */}
+      <div 
+        className="absolute top-0 inset-x-0 h-1 transition-all"
+        style={{ backgroundColor: theme.highlight }}
+      />
 
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</span>
-        <div className={`rounded-xl p-2.5 ${theme.bg} ${theme.text}`}>
+        <span className="text-xs font-black text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-mono">
+          {title}
+        </span>
+        <div className={`rounded-lg p-2.5 ${theme.bg} ${theme.text} border border-zinc-700/50`}>
           {icon}
         </div>
       </div>
 
-      <div className="mt-4 flex items-baseline gap-2">
-        <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-sans">
+      <div className="mt-4 flex items-baseline justify-between gap-2">
+        <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">
           {value}
         </span>
         <div
-          className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
+          className={`inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-[10px] font-black tracking-wider uppercase font-mono ${
             isPositive
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400'
-              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400'
+              ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/50'
+              : 'bg-rose-950/40 text-rose-400 border border-rose-800/50'
           }`}
         >
           {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -93,29 +94,20 @@ export default function MetricCard({
         </div>
       </div>
 
-      <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500 font-mono">
+      <p className="mt-2 text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
         {subtext}
       </p>
 
-      {/* Sleek Theme Progress Track Bar */}
-      <div className="w-full h-1 bg-slate-100 dark:bg-slate-800/80 mt-4 rounded-full overflow-hidden">
+      {/* Cyber Brutalist Progress Track Bar */}
+      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800/80 mt-4 rounded-full overflow-hidden p-[1px]">
         <div 
-          className={`h-full transition-all duration-500 ${
-            colorClass === 'views' 
-              ? 'w-[75%] bg-indigo-500' 
-              : colorClass === 'engagement' 
-                ? 'w-[58%] bg-emerald-500' 
-                : 'w-[66%] bg-rose-500'
-          }`} 
+          className="h-full rounded-full transition-all duration-500"
+          style={{ 
+            width: colorClass === 'views' ? '78%' : colorClass === 'engagement' ? '62%' : '70%',
+            backgroundColor: theme.highlight 
+          }} 
         />
       </div>
-
-      {/* Underline Indicator */}
-      <div className={`absolute bottom-0 left-0 right-0 h-1 transition-transform duration-300 ${
-        isActive
-          ? colorClass === 'views' ? 'bg-indigo-500' : colorClass === 'engagement' ? 'bg-emerald-500' : 'bg-rose-500'
-          : 'scale-x-0'
-      }`} />
     </motion.div>
   );
 }

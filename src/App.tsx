@@ -258,19 +258,19 @@ export default function App() {
           
           {/* Logo brand and Indonesian designation */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 dark:bg-indigo-600 text-white font-black text-xl tracking-tighter">
-              S
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black dark:bg-[#d0ff00] text-white dark:text-black font-black text-xl tracking-tighter border border-zinc-700">
+              R
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none uppercase">
-                  Socio<span className="text-indigo-500">Scope</span>
+                <span className="text-base font-black tracking-wider text-slate-900 dark:text-white leading-none uppercase">
+                  RLGSTR <span className="text-[#d0ff00]">// ANALYTICS</span>
                 </span>
-                <span className="rounded bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 text-[8px] font-bold text-indigo-700 dark:text-indigo-400">
-                  PRO
+                <span className="rounded bg-[#d0ff00] px-1.5 py-0.5 text-[8px] font-black text-black uppercase">
+                  EDGY
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Statistik & Analisis Momentum Religius</p>
+              <p className="text-[10px] text-slate-400 dark:text-zinc-400 mt-0.5 font-mono">Platform Performa Konten Dwi-Platform</p>
             </div>
           </div>
 
@@ -374,35 +374,35 @@ export default function App() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           
           {/* Tab Selection */}
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-1 self-start max-w-full">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none rounded-xl bg-zinc-200 dark:bg-zinc-900/90 p-1.5 border border-zinc-300 dark:border-zinc-800 self-start max-w-full">
             <button
               onClick={() => setActiveTab('singleContent')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'singleContent'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
-              <Smartphone className="h-4 w-4" /> Bahas Performa Satuan
+              <Smartphone className="h-4 w-4" /> Performa Satuan
             </button>
 
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'dashboard'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
-              <BarChart3 className="h-4 w-4" /> Ringkasan Utama
+              <BarChart3 className="h-4 w-4" /> Dashboard Metrik
             </button>
             
             <button
               onClick={() => setActiveTab('comparison')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'comparison'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
               <Share2 className="h-4 w-4" /> Komparasi Platform
@@ -410,10 +410,10 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('contentComparison')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'contentComparison'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
               <Layers className="h-4 w-4" /> Komparasi Konten
@@ -421,10 +421,10 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'calendar'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
               <BookOpen className="h-4 w-4" /> Momentum Islami
@@ -432,13 +432,13 @@ export default function App() {
 
             <button
               onClick={() => setActiveTab('integration')}
-              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
                 activeTab === 'integration'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                  ? 'bg-[#d0ff00] text-black shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
-              <Database className="h-4 w-4 text-indigo-500" /> Integrasi & Import
+              <Database className="h-4 w-4" /> Integrasi Data
             </button>
           </div>
 
