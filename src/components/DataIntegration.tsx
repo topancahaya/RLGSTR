@@ -398,15 +398,22 @@ export default function DataIntegration({ posts, onAddPost }: DataIntegrationPro
 
       const views1Week = parseNum('views1Week', 120000);
       const viewsRealtime = parseNum('viewsRealtime', Math.floor(views1Week * 1.2));
-      const engagement1Week = parseNum('engagement1Week', 5.2);
-      const engagementRealtime = parseNum('engagementRealtime', parseFloat((engagement1Week * 1.05).toFixed(2)));
       const followers1Week = parseNum('followers1Week', Math.floor(views1Week * 0.008));
       const followersRealtime = parseNum('followersRealtime', Math.floor(viewsRealtime * 0.008));
 
-      const likesRealtime = parseNum('likesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.8));
-      const commentsRealtime = parseNum('commentsRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.1));
-      const sharesRealtime = parseNum('sharesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.03));
-      const savesRealtime = parseNum('savesRealtime', Math.floor(viewsRealtime * (engagementRealtime / 100) * 0.07));
+      const rawEngReal = parseNum('engagementRealtime', 5.5);
+      const likesRealtime = parseNum('likesRealtime', Math.floor(viewsRealtime * (rawEngReal / 100) * 0.8));
+      const commentsRealtime = parseNum('commentsRealtime', Math.floor(viewsRealtime * (rawEngReal / 100) * 0.1));
+      const sharesRealtime = parseNum('sharesRealtime', Math.floor(viewsRealtime * (rawEngReal / 100) * 0.03));
+      const savesRealtime = parseNum('savesRealtime', Math.floor(viewsRealtime * (rawEngReal / 100) * 0.07));
+
+      const totalInteractions = likesRealtime + commentsRealtime + sharesRealtime + savesRealtime;
+      const computedER = viewsRealtime > 0 && totalInteractions > 0 
+        ? Number(((totalInteractions / viewsRealtime) * 100).toFixed(2))
+        : rawEngReal;
+
+      const engagementRealtime = computedER;
+      const engagement1Week = parseNum('engagement1Week', Number((engagementRealtime * 0.95).toFixed(2)));
 
       // Islamic Event
       const eventCol = mapping['islamicEvent'];

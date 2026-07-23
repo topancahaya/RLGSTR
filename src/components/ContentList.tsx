@@ -35,6 +35,10 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
   const [newThumbnail, setNewThumbnail] = useState('');
   const [newViews1Week, setNewViews1Week] = useState('');
   const [newViewsReal, setNewViewsReal] = useState('');
+  const [newLikesReal, setNewLikesReal] = useState('');
+  const [newCommentsReal, setNewCommentsReal] = useState('');
+  const [newSavesReal, setNewSavesReal] = useState('');
+  const [newSharesReal, setNewSharesReal] = useState('');
   const [newEng1Week, setNewEng1Week] = useState('');
   const [newEngReal, setNewEngReal] = useState('');
   const [newFollowers1Week, setNewFollowers1Week] = useState('');
@@ -43,6 +47,22 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
   const [newAnomaly, setNewAnomaly] = useState<'none' | 'drop' | 'mismatch'>('none');
   const [newAnomalyDesc, setNewAnomalyDesc] = useState('');
 
+  // Auto-calculate ER for Add Modal
+  const autoRecalculateAddER = (vReal: string, l: string, c: string, sa: string, sh: string) => {
+    const views = Number(vReal) || 0;
+    const likes = Number(l) || 0;
+    const comments = Number(c) || 0;
+    const saves = Number(sa) || 0;
+    const shares = Number(sh) || 0;
+    const totalInteractions = likes + comments + saves + shares;
+
+    if (views > 0 && totalInteractions > 0) {
+      const er = Number(((totalInteractions / views) * 100).toFixed(2));
+      setNewEngReal(String(er));
+      setNewEng1Week(String(Number((er * 0.95).toFixed(2))));
+    }
+  };
+
   // Bulk add modal states
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
   const [bulkPosts, setBulkPosts] = useState<any[]>([]);
@@ -50,6 +70,29 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
 
   // Edit content state
   const [editingPost, setEditingPost] = useState<ContentPost | null>(null);
+
+  // Helper to update fields in Edit Modal with automatic ER recalculation
+  const handleUpdateEditField = (field: keyof ContentPost, val: any) => {
+    setEditingPost(prev => {
+      if (!prev) return null;
+      const updated = { ...prev, [field]: val };
+
+      if (field === 'viewsRealtime' || field === 'likesRealtime' || field === 'commentsRealtime' || field === 'savesRealtime' || field === 'sharesRealtime') {
+        const views = updated.viewsRealtime || 1;
+        const currentER = updated.engagementRealtime || 5.5;
+        const l = updated.likesRealtime ?? Math.floor(views * (currentER / 100) * 0.8);
+        const c = updated.commentsRealtime ?? Math.floor(views * (currentER / 100) * 0.1);
+        const sa = updated.savesRealtime ?? Math.floor(views * (currentER / 100) * 0.07);
+        const sh = updated.sharesRealtime ?? Math.floor(views * (currentER / 100) * 0.03);
+
+        const total = l + c + sa + sh;
+        if (views > 0 && total >= 0) {
+          updated.engagementRealtime = Number(((total / views) * 100).toFixed(2));
+        }
+      }
+      return updated;
+    });
+  };
 
   // Helper for reading file uploads as base64 Data URLs
   const handleFileUpload = (file: File, callback: (url: string) => void) => {
@@ -218,6 +261,19 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
     }
 
     validRows.forEach((bp, idx) => {
+      const viewsReal = Number(bp.viewsRealtime) || 120000;
+      const initialEng = Number(bp.engagementRealtime) || 5.5;
+
+      const likes = bp.likesRealtime !== undefined ? Number(bp.likesRealtime) : Math.floor(viewsReal * (initialEng / 100) * 0.8);
+      const comments = bp.commentsRealtime !== undefined ? Number(bp.commentsRealtime) : Math.floor(viewsReal * (initialEng / 100) * 0.1);
+      const saves = bp.savesRealtime !== undefined ? Number(bp.savesRealtime) : Math.floor(viewsReal * (initialEng / 100) * 0.07);
+      const shares = bp.sharesRealtime !== undefined ? Number(bp.sharesRealtime) : Math.floor(viewsReal * (initialEng / 100) * 0.03);
+
+      const totalInteractions = likes + comments + saves + shares;
+      const calculatedER = viewsReal > 0 && totalInteractions > 0 
+        ? Number(((totalInteractions / viewsReal) * 100).toFixed(2))
+        : initialEng;
+
       const post: ContentPost = {
         id: `custom-bulk-${Date.now()}-${idx}`,
         title: bp.title,
@@ -227,9 +283,13 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
           ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150' 
           : 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=150',
         views1Week: Number(bp.views1Week) || 100000,
-        viewsRealtime: Number(bp.viewsRealtime) || 120000,
-        engagement1Week: Number(bp.engagement1Week) || 5.0,
-        engagementRealtime: Number(bp.engagementRealtime) || 5.5,
+        viewsRealtime: viewsReal,
+        likesRealtime: likes,
+        commentsRealtime: comments,
+        savesRealtime: saves,
+        sharesRealtime: shares,
+        engagement1Week: Number(bp.engagement1Week) || Number((calculatedER * 0.95).toFixed(2)),
+        engagementRealtime: calculatedER,
         followers1Week: Number(bp.followers1Week) || 500,
         followersRealtime: Number(bp.followersRealtime) || 600,
         isFeatured: true,
@@ -252,6 +312,19 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
     e.preventDefault();
     if (!newTitle) return;
 
+    const viewsReal = Number(newViewsReal) || 150000;
+    const initialEng = Number(newEngReal) || 5.5;
+
+    const likesReal = newLikesReal !== '' ? Number(newLikesReal) : Math.floor(viewsReal * (initialEng / 100) * 0.8);
+    const commentsReal = newCommentsReal !== '' ? Number(newCommentsReal) : Math.floor(viewsReal * (initialEng / 100) * 0.1);
+    const savesReal = newSavesReal !== '' ? Number(newSavesReal) : Math.floor(viewsReal * (initialEng / 100) * 0.07);
+    const sharesReal = newSharesReal !== '' ? Number(newSharesReal) : Math.floor(viewsReal * (initialEng / 100) * 0.03);
+
+    const totalInteractions = likesReal + commentsReal + savesReal + sharesReal;
+    const computedER = viewsReal > 0 && totalInteractions > 0 
+      ? Number(((totalInteractions / viewsReal) * 100).toFixed(2))
+      : initialEng;
+
     const post: ContentPost = {
       id: `custom-${Date.now()}`,
       title: newTitle,
@@ -262,10 +335,14 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
         : (newPlatform === 'tiktok' 
             ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150' 
             : 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=150'),
-      views1Week: Number(newViews1Week) || 120000,
-      viewsRealtime: Number(newViewsReal) || 150000,
-      engagement1Week: Number(newEng1Week) || 5.2,
-      engagementRealtime: Number(newEngReal) || 5.5,
+      views1Week: Number(newViews1Week) || Math.floor(viewsReal * 0.8),
+      viewsRealtime: viewsReal,
+      likesRealtime: likesReal,
+      commentsRealtime: commentsReal,
+      savesRealtime: savesReal,
+      sharesRealtime: sharesReal,
+      engagement1Week: Number(newEng1Week) || Number((computedER * 0.95).toFixed(2)),
+      engagementRealtime: computedER,
       followers1Week: Number(newFollowers1Week) || 800,
       followersRealtime: Number(newFollowersReal) || 1000,
       isFeatured: true,
@@ -289,6 +366,10 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
     setNewThumbnail('');
     setNewViews1Week('');
     setNewViewsReal('');
+    setNewLikesReal('');
+    setNewCommentsReal('');
+    setNewSavesReal('');
+    setNewSharesReal('');
     setNewEng1Week('');
     setNewEngReal('');
     setNewFollowers1Week('');
@@ -770,9 +851,81 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                     type="number"
                     placeholder="e.g., 650000"
                     value={newViewsReal}
-                    onChange={(e) => setNewViewsReal(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewViewsReal(val);
+                      autoRecalculateAddER(val, newLikesReal, newCommentsReal, newSavesReal, newSharesReal);
+                    }}
                     className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
                   />
+                </div>
+              </div>
+
+              {/* Rincian Metrik Interaksi (Likes, Comments, Saves, Shares) */}
+              <div className="bg-slate-50/70 dark:bg-slate-800/20 p-3 rounded-xl border border-slate-100 dark:border-slate-800/50 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Metrik Interaksi Realtime</span>
+                  <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/50 dark:border-indigo-800/40">
+                    ✨ Kalkulasi Otomatis ER
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Likes</label>
+                    <input
+                      type="number"
+                      placeholder="e.g., 25000"
+                      value={newLikesReal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewLikesReal(val);
+                        autoRecalculateAddER(newViewsReal, val, newCommentsReal, newSavesReal, newSharesReal);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Comments</label>
+                    <input
+                      type="number"
+                      placeholder="e.g., 3200"
+                      value={newCommentsReal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewCommentsReal(val);
+                        autoRecalculateAddER(newViewsReal, newLikesReal, val, newSavesReal, newSharesReal);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Saves</label>
+                    <input
+                      type="number"
+                      placeholder="e.g., 2100"
+                      value={newSavesReal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewSavesReal(val);
+                        autoRecalculateAddER(newViewsReal, newLikesReal, newCommentsReal, val, newSharesReal);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Shares</label>
+                    <input
+                      type="number"
+                      placeholder="e.g., 950"
+                      value={newSharesReal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewSharesReal(val);
+                        autoRecalculateAddER(newViewsReal, newLikesReal, newCommentsReal, newSavesReal, val);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -782,7 +935,7 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                   <label className="block text-xs font-bold text-slate-500 uppercase">Engagement (1 Minggu) %</label>
                   <input
                     type="number"
-                    step="0.1"
+                    step="0.01"
                     placeholder="e.g., 6.4"
                     value={newEng1Week}
                     onChange={(e) => setNewEng1Week(e.target.value)}
@@ -790,14 +943,17 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase">Engagement (Realtime) %</label>
+                  <label className="block text-xs font-bold text-slate-500 uppercase flex items-center justify-between">
+                    <span>Engagement (Realtime) %</span>
+                    <span className="text-[10px] text-indigo-500 font-normal">Auto-calculated</span>
+                  </label>
                   <input
                     type="number"
-                    step="0.1"
+                    step="0.01"
                     placeholder="e.g., 6.8"
                     value={newEngReal}
                     onChange={(e) => setNewEngReal(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    className="mt-1 w-full rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/20 dark:bg-indigo-950/20 p-2.5 text-sm font-bold text-indigo-700 dark:text-indigo-300 outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -1067,12 +1223,61 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                     type="number"
                     placeholder="e.g., 650000"
                     value={editingPost.viewsRealtime}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, viewsRealtime: val } : null);
-                    }}
+                    onChange={(e) => handleUpdateEditField('viewsRealtime', Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
                   />
+                </div>
+              </div>
+
+              {/* Rincian Metrik Interaksi (Likes, Comments, Saves, Shares) */}
+              <div className="bg-slate-50/70 dark:bg-slate-800/20 p-3 rounded-xl border border-slate-100 dark:border-slate-800/50 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Metrik Interaksi Realtime</span>
+                  <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full border border-indigo-200/50 dark:border-indigo-800/40">
+                    ✨ Auto-Hitung ER
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Likes</label>
+                    <input
+                      type="number"
+                      placeholder="Likes"
+                      value={editingPost.likesRealtime ?? ''}
+                      onChange={(e) => handleUpdateEditField('likesRealtime', e.target.value === '' ? undefined : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Comments</label>
+                    <input
+                      type="number"
+                      placeholder="Comments"
+                      value={editingPost.commentsRealtime ?? ''}
+                      onChange={(e) => handleUpdateEditField('commentsRealtime', e.target.value === '' ? undefined : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Saves</label>
+                    <input
+                      type="number"
+                      placeholder="Saves"
+                      value={editingPost.savesRealtime ?? ''}
+                      onChange={(e) => handleUpdateEditField('savesRealtime', e.target.value === '' ? undefined : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Shares</label>
+                    <input
+                      type="number"
+                      placeholder="Shares"
+                      value={editingPost.sharesRealtime ?? ''}
+                      onChange={(e) => handleUpdateEditField('sharesRealtime', e.target.value === '' ? undefined : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -1082,28 +1287,25 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                   <label className="block text-xs font-bold text-slate-500 uppercase">Engagement (1 Minggu) %</label>
                   <input
                     type="number"
-                    step="0.1"
+                    step="0.01"
                     placeholder="e.g., 6.4"
                     value={editingPost.engagement1Week}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, engagement1Week: val } : null);
-                    }}
+                    onChange={(e) => handleUpdateEditField('engagement1Week', Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase">Engagement (Realtime) %</label>
+                  <label className="block text-xs font-bold text-slate-500 uppercase flex items-center justify-between">
+                    <span>Engagement (Realtime) %</span>
+                    <span className="text-[10px] text-indigo-500 font-semibold">Terkalkulasi Otomatis</span>
+                  </label>
                   <input
                     type="number"
-                    step="0.1"
+                    step="0.01"
                     placeholder="e.g., 6.8"
                     value={editingPost.engagementRealtime}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, engagementRealtime: val } : null);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
+                    onChange={(e) => handleUpdateEditField('engagementRealtime', Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/20 dark:bg-indigo-950/20 p-2.5 text-sm font-bold text-indigo-700 dark:text-indigo-300 outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -1133,62 +1335,6 @@ export default function ContentList({ posts, onAddPost, onDeletePost, onEditPost
                       setEditingPost(prev => prev ? { ...prev, followersRealtime: val } : null);
                     }}
                     className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2.5 text-sm text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
-                  />
-                </div>
-              </div>
-
-              {/* Rincian Metrik Interaksi (Likes, Comments, Saves, Shares) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Likes (Realtime)</label>
-                  <input
-                    type="number"
-                    placeholder="Auto / custom"
-                    value={editingPost.likesRealtime ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? undefined : Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, likesRealtime: val } : null);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Comments (Realtime)</label>
-                  <input
-                    type="number"
-                    placeholder="Auto / custom"
-                    value={editingPost.commentsRealtime ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? undefined : Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, commentsRealtime: val } : null);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Saves (Realtime)</label>
-                  <input
-                    type="number"
-                    placeholder="Auto / custom"
-                    value={editingPost.savesRealtime ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? undefined : Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, savesRealtime: val } : null);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Shares (Realtime)</label>
-                  <input
-                    type="number"
-                    placeholder="Auto / custom"
-                    value={editingPost.sharesRealtime ?? ''}
-                    onChange={(e) => {
-                      const val = e.target.value === '' ? undefined : Number(e.target.value);
-                      setEditingPost(prev => prev ? { ...prev, sharesRealtime: val } : null);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-2 text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
