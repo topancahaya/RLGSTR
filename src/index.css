@@ -12,16 +12,16 @@
 body {
   font-family: 'Josefin Sans', sans-serif;
   letter-spacing: -0.01em;
-  background-color: #07080c;
-  color: #f1f5f9;
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
-/* Redefine custom background values inside .dark selector for dark edgy aesthetic */
+/* Redefine custom background values inside .dark selector */
 .dark {
-  --color-slate-950: #06070a; /* Obsidian deep background */
-  --color-slate-900: #0d0e14; /* Card dark slate */
-  --color-slate-800: #141722; /* Edge element slate */
-  --color-slate-700: #1e2333;
+  --color-slate-950: #ffffff;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #f8fafc;
+  --color-slate-700: #f1f5f9;
 }
 
 /* Edgy glow effects & Cyber-Brutalist utility accents */

@@ -167,33 +167,31 @@ export default function IndividualContentAnalysis({ posts, onUpdateThumbnail, on
   return (
     <div className="space-y-6" id="individual-content-analysis-tab">
       
-      {/* Title Selection Dropdown Bar - Edgy Brutalist High-Contrast Styling */}
-      <div className="rounded-xl border-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0d0e14] p-5 shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-[#d0ff00]" />
-        
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pl-2">
+      {/* Title Selection Dropdown Bar */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#d0ff00] text-black">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-600 border border-indigo-100">
                 ANALYSIS
               </span>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">
-                PERFORMA DUAL-PLATFORM // INDIVIDUAL POST
+              <h3 className="text-base font-bold text-slate-900 uppercase tracking-wide">
+                Performa Dual-Platform // Individual Post
               </h3>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 font-mono">
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">
               Pilih judul konten untuk evaluasi distribusi TikTok vs Instagram secara komparatif.
             </p>
           </div>
 
           <div className="flex items-center gap-2 min-w-[300px] md:max-w-md w-full">
-            <span className="text-xs font-bold text-slate-700 dark:text-zinc-300 shrink-0 uppercase tracking-wider font-mono">
+            <span className="text-xs font-bold text-slate-500 shrink-0 uppercase tracking-wider">
               JUDUL:
             </span>
             <select
               value={selectedTitle}
               onChange={(e) => setSelectedTitle(e.target.value)}
-              className="w-full rounded-lg border-2 border-zinc-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900 px-3 py-2 text-xs outline-none focus:border-[#d0ff00] text-slate-900 dark:text-white font-bold cursor-pointer transition-colors"
+              className="w-full rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-indigo-500 text-slate-800 font-bold cursor-pointer"
             >
               {uniqueTitles.map((title, index) => (
                 <option key={index} value={title}>

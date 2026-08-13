@@ -170,41 +170,41 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
   }, [filteredData, selectedKPI, viewsType]);
 
   return (
-    <div className="rounded-2xl border border-slate-100 dark:border-slate-800/60 bg-white dark:bg-slate-900 p-6 shadow-sm">
+    <div className="rounded-2xl bg-white p-6 shadow-2xs">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{kpiConfig.title}</h3>
-            <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400">
-              <Sparkles className="h-2.5 w-2.5" /> Jangka Panjang
+            <h3 className="text-base font-bold text-slate-900">{kpiConfig.title}</h3>
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600">
+              <Sparkles className="h-2.5 w-2.5 text-indigo-500" /> Jangka Panjang
             </span>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5 font-medium">
             Perbandingan tren pertumbuhan platform media sosial untuk bahan presentasi divisi.
           </p>
         </div>
 
         {/* Toggle Controls Group */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Post 1 Minggu Pertama vs Realtime (Akumulatif) - Only for Views KPI */}
           {selectedKPI === 'views' && (
-            <div className="flex items-center gap-1 rounded-lg bg-indigo-50/50 dark:bg-slate-800/20 border border-indigo-100/30 dark:border-slate-800 p-1">
+            <div className="flex items-center gap-1 rounded-xl bg-slate-100/70 p-1">
               <button
                 onClick={() => setViewsType('1week')}
-                className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                className={`rounded-lg px-2.5 py-1 text-xs transition-all ${
                   viewsType === '1week'
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
               >
                 Post 1 Minggu Pertama
               </button>
               <button
                 onClick={() => setViewsType('realtime')}
-                className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                className={`rounded-lg px-2.5 py-1 text-xs transition-all ${
                   viewsType === 'realtime'
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
               >
                 Realtime (Akumulatif)
@@ -213,33 +213,33 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
           )}
 
           {/* Platform Selector Filter */}
-          <div className="flex items-center gap-1 rounded-lg bg-slate-50 dark:bg-slate-800/40 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100/70 p-1">
             <button
               onClick={() => setSelectedPlatform('both')}
-              className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+              className={`rounded-lg px-2.5 py-1 text-xs transition-all ${
                 selectedPlatform === 'both'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               Semua Platform
             </button>
             <button
               onClick={() => setSelectedPlatform('tiktok')}
-              className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+              className={`rounded-lg px-2.5 py-1 text-xs transition-all ${
                 selectedPlatform === 'tiktok'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               TikTok
             </button>
             <button
               onClick={() => setSelectedPlatform('instagram')}
-              className={`rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+              className={`rounded-lg px-2.5 py-1 text-xs transition-all ${
                 selectedPlatform === 'instagram'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               Instagram
@@ -247,13 +247,13 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
           </div>
 
           {/* Tipe Grafik Selector */}
-          <div className="flex items-center gap-1 rounded-lg bg-indigo-50/20 dark:bg-slate-800/20 border border-slate-100/50 dark:border-slate-800/80 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100/70 p-1">
             <button
               onClick={() => setChartType('area')}
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 chartType === 'area'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
               title="Grafik Area Berwarna"
             >
@@ -261,32 +261,32 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
             </button>
             <button
               onClick={() => setChartType('bar')}
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 chartType === 'bar'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
               title="Grafik Batang"
             >
-              Batang
+              Bar
             </button>
             <button
               onClick={() => setChartType('sharp_line')}
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 chartType === 'sharp_line'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
               title="Grafik Garis Runcing"
             >
-              Runcing
+              Garis
             </button>
             <button
               onClick={() => setChartType('smooth_line')}
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 chartType === 'smooth_line'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
               title="Grafik Kurva Halus"
             >
@@ -295,56 +295,56 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
           </div>
 
           {/* Quick Period Selector */}
-          <div className="flex items-center gap-1 rounded-lg bg-slate-50 dark:bg-slate-800/40 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100/70 p-1">
             <button
               onClick={() => setTimePeriod('1week')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 timePeriod === '1week'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              7 Hari
+              7H
             </button>
             <button
               onClick={() => setTimePeriod('1month')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 timePeriod === '1month'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              30 Hari
+              30H
             </button>
             <button
               onClick={() => setTimePeriod('3months')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 timePeriod === '3months'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              3 Bulan
+              3B
             </button>
             <button
               onClick={() => setTimePeriod('6months')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 timePeriod === '6months'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              6 Bulan
+              6B
             </button>
             <button
               onClick={() => setTimePeriod('1year')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              className={`rounded-lg px-2 py-1 text-xs transition-all ${
                 timePeriod === '1year'
-                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 font-bold shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              1 Tahun
+              1T
             </button>
           </div>
         </div>
@@ -352,11 +352,11 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
 
       {/* Mini Stats Summary */}
       {filteredData.length > 0 && (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-50 dark:border-slate-800/30 bg-slate-50/30 dark:bg-slate-800/10 p-4">
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
           {(selectedPlatform === 'both' || selectedPlatform === 'tiktok') && (
             <div className="flex flex-col">
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">TikTok Total Gain</span>
-              <span className="text-xl font-bold text-slate-800 dark:text-white">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TikTok Total Gain</span>
+              <span className="text-xl font-black text-slate-900 mt-0.5">
                 {selectedKPI === 'engagement'
                   ? `${totalsSummary.tkTotal.toFixed(2)}%`
                   : formatValue(totalsSummary.tkTotal)}
@@ -365,9 +365,9 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
           )}
 
           {(selectedPlatform === 'both' || selectedPlatform === 'instagram') && (
-            <div className="flex flex-col border-slate-100 dark:border-slate-800/40 sm:border-l sm:pl-4">
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">Instagram Total Gain</span>
-              <span className="text-xl font-bold text-slate-800 dark:text-white">
+            <div className="flex flex-col border-slate-200/80 sm:border-l sm:pl-4">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Instagram Total Gain</span>
+              <span className="text-xl font-black text-slate-900 mt-0.5">
                 {selectedKPI === 'engagement'
                   ? `${totalsSummary.igTotal.toFixed(2)}%`
                   : formatValue(totalsSummary.igTotal)}
@@ -376,28 +376,28 @@ export default function TrendCharts({ data, selectedKPI, dateRange }: TrendChart
           )}
 
           {selectedPlatform === 'both' ? (
-            <div className="flex flex-col border-slate-100 dark:border-slate-800/40 sm:border-l sm:pl-4 justify-center">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-slate-400 dark:text-slate-500">Selisih Performa</span>
-                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+            <div className="flex flex-col border-slate-200/80 sm:border-l sm:pl-4 justify-center">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Selisih Performa</span>
+                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   totalsSummary.pctDiff >= 0
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400'
-                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400'
+                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200/60'
                 }`}>
                   {totalsSummary.pctDiff >= 0 ? '+' : ''}{totalsSummary.pctDiff}%
                 </span>
               </div>
-              <span className="text-xs font-mono text-slate-400 mt-0.5">
+              <span className="text-xs font-medium text-slate-500 mt-1">
                 {totalsSummary.pctDiff >= 0 ? 'TikTok mengungguli IG' : 'Instagram mengungguli TikTok'}
               </span>
             </div>
           ) : (
-            <div className="flex flex-col border-slate-100 dark:border-slate-800/40 sm:border-l sm:pl-4 justify-center">
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">Status Platform</span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="flex flex-col border-slate-200/80 sm:border-l sm:pl-4 justify-center">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Status Platform</span>
+              <span className="text-sm font-bold text-emerald-600 mt-1">
                 Beroperasi Stabil & Normal
               </span>
-              <span className="text-xs text-slate-400 mt-0.5">Tingkat kontribusi optimal untuk presentasi divisi</span>
+              <span className="text-xs text-slate-400 mt-0.5 font-medium">Tingkat kontribusi optimal untuk presentasi divisi</span>
             </div>
           )}
         </div>

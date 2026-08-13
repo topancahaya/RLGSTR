@@ -40,7 +40,7 @@ export default function App() {
   // Theme State
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem('isDarkMode');
-    return saved ? JSON.parse(saved) : true;
+    return saved ? JSON.parse(saved) : false;
   });
 
   // Calendar State: Date range filter (max 1 year)
@@ -250,43 +250,43 @@ export default function App() {
   }, [anomalies]);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 font-sans pb-16">
+    <div className="min-h-screen bg-white text-slate-900 font-sans pb-16">
       
       {/* Upper Brand Navbar */}
-      <nav className="sticky top-0 z-40 w-full border-b border-slate-100 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+      <nav className="sticky top-0 z-40 w-full border-b border-slate-100 bg-white/95 backdrop-blur-md shadow-2xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           
           {/* Logo brand and Indonesian designation */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black dark:bg-[#d0ff00] text-white dark:text-black font-black text-xl tracking-tighter border border-zinc-700">
-              R
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-black tracking-wider text-slate-900 dark:text-white leading-none uppercase">
-                  RLGSTR <span className="text-[#d0ff00]">// ANALYTICS</span>
-                </span>
-                <span className="rounded bg-[#d0ff00] px-1.5 py-0.5 text-[8px] font-black text-black uppercase">
-                  EDGY
-                </span>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-base shadow-xs">
+                R
               </div>
-              <p className="text-[10px] text-slate-400 dark:text-zinc-400 mt-0.5 font-mono">Platform Performa Konten Dwi-Platform</p>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold tracking-wider text-slate-900 dark:text-white leading-none uppercase">
+                    RLGSTR <span className="text-indigo-600 dark:text-indigo-400 font-semibold">// ANALYTICS</span>
+                  </span>
+                  <span className="rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide">
+                    PRO
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Platform Performa Konten Dwi-Platform</p>
+              </div>
             </div>
-          </div>
 
           {/* Action buttons on the right */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             
             {/* Notifications Alert Bell (Anomaly Detector) */}
             <div className="relative">
               <button
                 onClick={() => setIsBellOpen(!isBellOpen)}
-                className="relative rounded-xl border border-slate-100 dark:border-slate-800 p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="relative rounded-xl bg-slate-100/80 p-2.5 text-slate-600 hover:bg-slate-200/60 transition-all"
                 id="notification-bell-btn"
               >
                 <Bell className="h-4 w-4" />
                 {unresolvedAnomalies.length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white animate-pulse">
+                  <span className="absolute -right-1 -top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow-xs animate-pulse">
                     {unresolvedAnomalies.length}
                   </span>
                 )}
@@ -299,10 +299,10 @@ export default function App() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="absolute right-0 mt-2 w-80 md:w-96 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xl z-50"
+                    className="absolute right-0 mt-2 w-80 md:w-96 rounded-2xl bg-white p-4 shadow-xl z-50 text-slate-800"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100">Peringatan Anomali Statistik</span>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <span className="text-sm font-bold text-slate-900">Peringatan Anomali Statistik</span>
                       <button onClick={() => setIsBellOpen(false)} className="text-slate-400 hover:text-slate-600">
                         <X className="h-4 w-4" />
                       </button>
@@ -310,33 +310,33 @@ export default function App() {
 
                     <div className="mt-3 space-y-3 max-h-72 overflow-y-auto">
                       {unresolvedAnomalies.length === 0 ? (
-                        <div className="py-6 text-center text-xs text-slate-400">
+                        <div className="py-6 text-center text-xs text-slate-400 font-medium">
                           Tidak ada anomali aktif. Performa statistik Anda stabil!
                         </div>
                       ) : (
                         unresolvedAnomalies.map((alert) => (
                           <div
                             key={alert.id}
-                            className={`rounded-xl p-3 border text-xs ${
+                            className={`rounded-xl p-3 text-xs ${
                               alert.severity === 'critical'
-                                ? 'bg-rose-50/30 dark:bg-rose-950/5 border-rose-100 dark:border-rose-950/20 text-rose-950 dark:text-rose-200'
-                                : 'bg-amber-50/30 dark:bg-amber-950/5 border-amber-100 dark:border-amber-950/20 text-amber-950 dark:text-amber-200'
+                                ? 'bg-rose-50 text-rose-950'
+                                : 'bg-amber-50 text-amber-950'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-1">
                               <span className="font-bold">{alert.postTitle}</span>
-                              <span className="uppercase text-[8px] font-black rounded px-1 bg-white/70 dark:bg-slate-800">
+                              <span className="uppercase text-[8px] font-extrabold rounded px-1.5 py-0.5 bg-white text-slate-700">
                                 {alert.platform}
                               </span>
                             </div>
-                            <p className="mt-1 text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+                            <p className="mt-1 text-slate-600 text-[11px] leading-relaxed">
                               {alert.description}
                             </p>
-                            <div className="mt-2.5 flex items-center justify-between border-t border-dashed border-slate-200/50 dark:border-slate-800/40 pt-2">
+                            <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2">
                               <span className="text-[9px] font-mono text-slate-400">Detected: {alert.detectedAt.substring(11, 16)} WIB</span>
                               <button
                                 onClick={() => handleResolveAnomaly(alert.id)}
-                                className="flex items-center gap-0.5 font-semibold text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline"
+                                className="flex items-center gap-1 font-bold text-[10px] text-indigo-600 hover:text-indigo-700"
                               >
                                 <Check className="h-3.5 w-3.5" /> Selesaikan
                               </button>
@@ -353,7 +353,7 @@ export default function App() {
             {/* Dark Mode Switcher */}
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
-              className="rounded-xl border border-slate-100 dark:border-slate-800 p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="rounded-xl bg-slate-100/80 p-2.5 text-slate-600 hover:bg-slate-200/60 transition-all"
               id="theme-toggle-btn"
               title="Ganti Mode Tampilan"
             >
@@ -365,88 +365,88 @@ export default function App() {
 
       {/* Sticky Floating Navigation Tab Bar */}
       <div 
-        className={`sticky top-[64px] z-30 transition-all duration-300 w-full border-b ${
+        className={`sticky top-[64px] z-30 transition-all duration-300 w-full ${
           isScrolled 
-            ? 'bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-slate-200/80 dark:border-slate-800/80 shadow-md shadow-slate-100/30 dark:shadow-black/10 py-3' 
-            : 'bg-transparent border-transparent py-5'
+            ? 'bg-white/95 backdrop-blur-md shadow-2xs py-2.5' 
+            : 'bg-white py-4'
         }`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           
           {/* Tab Selection */}
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none rounded-xl bg-zinc-200 dark:bg-zinc-900/90 p-1.5 border border-zinc-300 dark:border-zinc-800 self-start max-w-full">
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none rounded-2xl bg-slate-100/80 p-1 self-start max-w-full">
             <button
               onClick={() => setActiveTab('singleContent')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'singleContent'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <Smartphone className="h-4 w-4" /> Performa Satuan
+              <Smartphone className="h-3.5 w-3.5 text-indigo-600" /> Performa Satuan
             </button>
 
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'dashboard'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <BarChart3 className="h-4 w-4" /> Dashboard Metrik
+              <BarChart3 className="h-3.5 w-3.5 text-indigo-600" /> Dashboard Metrik
             </button>
             
             <button
               onClick={() => setActiveTab('comparison')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'comparison'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <Share2 className="h-4 w-4" /> Komparasi Platform
+              <Share2 className="h-3.5 w-3.5 text-indigo-600" /> Komparasi Platform
             </button>
 
             <button
               onClick={() => setActiveTab('contentComparison')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'contentComparison'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <Layers className="h-4 w-4" /> Komparasi Konten
+              <Layers className="h-3.5 w-3.5 text-indigo-600" /> Komparasi Konten
             </button>
 
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'calendar'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <BookOpen className="h-4 w-4" /> Momentum Islami
+              <BookOpen className="h-3.5 w-3.5 text-indigo-600" /> Momentum Islami
             </button>
 
             <button
               onClick={() => setActiveTab('integration')}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all shrink-0 font-mono ${
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all shrink-0 ${
                 activeTab === 'integration'
-                  ? 'bg-[#d0ff00] text-black shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'bg-white text-indigo-600 shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
-              <Database className="h-4 w-4" /> Integrasi Data
+              <Database className="h-3.5 w-3.5 text-indigo-600" /> Integrasi Data
             </button>
           </div>
 
           {/* Calendar Picker Section */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center rounded-2xl border border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 p-2.5 px-3.5 shadow-sm self-start lg:self-auto shrink-0">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 pr-2 sm:border-r border-slate-100 dark:border-slate-800">
-              <Calendar className="h-4 w-4 text-slate-500" />
-              <span>Opsi Kalender (Min. 1 Minggu)</span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center rounded-2xl bg-slate-100/70 p-2 px-3.5 self-start lg:self-auto shrink-0">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium pr-2 sm:border-r border-slate-200">
+              <Calendar className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Filter Tanggal</span>
             </div>
             
             <div className="flex items-center gap-2">
@@ -456,16 +456,16 @@ export default function App() {
                 max="2026-07-20"
                 value={startDate}
                 onChange={(e) => handleStartDateChange(e.target.value)}
-                className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs outline-none focus:border-indigo-500 text-slate-600 dark:text-slate-300 font-mono"
+                className="rounded-lg bg-white px-2 py-1 text-xs outline-none text-slate-800 font-medium shadow-2xs"
               />
-              <span className="text-slate-400 text-xs">s/d</span>
+              <span className="text-slate-400 text-xs font-medium">s/d</span>
               <input
                 type="date"
                 min="2025-07-20"
                 max="2026-07-20"
                 value={endDate}
                 onChange={(e) => handleEndDateChange(e.target.value)}
-                className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs outline-none focus:border-indigo-500 text-slate-600 dark:text-slate-300 font-mono"
+                className="rounded-lg bg-white px-2 py-1 text-xs outline-none text-slate-800 font-medium shadow-2xs"
               />
             </div>
           </div>

@@ -27,25 +27,25 @@ export default function MetricCard({
 }: MetricCardProps) {
   const isPositive = trendPercentage >= 0;
 
-  // Edgy theme color maps
-  const colorMaps: Record<string, { bg: string; text: string; border: string; highlight: string }> = {
+  // Soft gradient theme maps
+  const colorMaps: Record<string, { bg: string; text: string; border: string; gradient: string }> = {
     views: {
-      bg: 'bg-[#00f5ff]/10',
-      text: 'text-[#00f5ff]',
-      border: 'border-[#00f5ff]/40',
-      highlight: '#00f5ff',
+      bg: 'bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50',
+      text: 'text-sky-600',
+      border: 'border-sky-100',
+      gradient: 'from-sky-500 via-blue-500 to-indigo-500',
     },
     engagement: {
-      bg: 'bg-[#d0ff00]/10',
-      text: 'text-[#d0ff00]',
-      border: 'border-[#d0ff00]/40',
-      highlight: '#d0ff00',
+      bg: 'bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50',
+      text: 'text-violet-600',
+      border: 'border-violet-100',
+      gradient: 'from-violet-500 via-purple-500 to-fuchsia-500',
     },
     followers: {
-      bg: 'bg-[#ff007f]/10',
-      text: 'text-[#ff007f]',
-      border: 'border-[#ff007f]/40',
-      highlight: '#ff007f',
+      bg: 'bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50',
+      text: 'text-rose-600',
+      border: 'border-rose-100',
+      gradient: 'from-rose-500 via-pink-500 to-amber-500',
     },
   };
 
@@ -54,39 +54,33 @@ export default function MetricCard({
   return (
     <motion.div
       id={`metric-card-${id}`}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.99 }}
       onClick={onCardClick}
-      className={`relative overflow-hidden rounded-xl border-2 p-5 transition-all duration-300 cursor-pointer shadow-md ${
+      className={`relative overflow-hidden rounded-2xl p-5 transition-all duration-200 cursor-pointer ${
         isActive
-          ? 'border-[#d0ff00] bg-white dark:bg-[#0d0e14] ring-2 ring-[#d0ff00]/20'
-          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0d0e14] hover:border-zinc-400 dark:hover:border-zinc-700'
+          ? 'bg-indigo-50/50 shadow-xs ring-2 ring-indigo-600/30'
+          : 'bg-white shadow-2xs hover:shadow-xs hover:bg-slate-50/50'
       }`}
     >
-      {/* Top Accent Line */}
-      <div 
-        className="absolute top-0 inset-x-0 h-1 transition-all"
-        style={{ backgroundColor: theme.highlight }}
-      />
-
       <div className="flex items-center justify-between">
-        <span className="text-xs font-black text-slate-700 dark:text-zinc-300 uppercase tracking-wider font-mono">
+        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-sans">
           {title}
         </span>
-        <div className={`rounded-lg p-2.5 ${theme.bg} ${theme.text} border border-zinc-700/50`}>
+        <div className={`rounded-xl p-2 ${theme.bg} ${theme.text}`}>
           {icon}
         </div>
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-2">
-        <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-sans">
+      <div className="mt-3 flex items-baseline justify-between gap-2">
+        <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-sans">
           {value}
         </span>
         <div
-          className={`inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-[10px] font-black tracking-wider uppercase font-mono ${
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
             isPositive
-              ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/50'
-              : 'bg-rose-950/40 text-rose-400 border border-rose-800/50'
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-rose-50 text-rose-700'
           }`}
         >
           {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -94,17 +88,16 @@ export default function MetricCard({
         </div>
       </div>
 
-      <p className="mt-2 text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
+      <p className="mt-1.5 text-[11px] text-slate-400 font-medium">
         {subtext}
       </p>
 
-      {/* Cyber Brutalist Progress Track Bar */}
-      <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800/80 mt-4 rounded-full overflow-hidden p-[1px]">
+      {/* Soft Gradient Progress Track Bar */}
+      <div className="w-full h-1.5 bg-slate-100 mt-4 rounded-full overflow-hidden">
         <div 
-          className="h-full rounded-full transition-all duration-500"
+          className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r ${theme.gradient}`}
           style={{ 
             width: colorClass === 'views' ? '78%' : colorClass === 'engagement' ? '62%' : '70%',
-            backgroundColor: theme.highlight 
           }} 
         />
       </div>

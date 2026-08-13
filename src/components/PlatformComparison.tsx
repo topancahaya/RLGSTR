@@ -94,70 +94,70 @@ export default function PlatformComparison({ posts, dailyData }: PlatformCompari
       <motion.div
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
-        className="rounded-2xl border border-slate-100 dark:border-slate-800/60 bg-white dark:bg-slate-900 overflow-hidden shadow-sm flex flex-col justify-between"
+        className="rounded-2xl bg-white overflow-hidden shadow-2xs flex flex-col justify-between"
       >
         <div className="p-6">
-          <div className="flex items-center justify-between border-b border-slate-50 dark:border-slate-800/40 pb-4">
+          <div className="flex items-center justify-between border-b border-slate-100/60 pb-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-slate-950 p-2.5 text-white">
-                <span className="font-bold text-lg leading-none font-mono">T</span>
+              <div className="rounded-xl bg-slate-900 p-2 text-white shadow-xs">
+                <span className="font-bold text-base leading-none font-sans">T</span>
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-800 dark:text-slate-100">TikTok Performance</h4>
-                <p className="text-xs text-slate-400 dark:text-slate-500">Short Video & Discovery Engine</p>
+                <h4 className="text-base font-bold text-slate-900">TikTok Performance</h4>
+                <p className="text-xs text-slate-500 font-medium">Short Video & Discovery Engine</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded bg-black px-2 py-0.5 text-[10px] font-semibold text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold text-white">
               <TrendingUp className="h-2.5 w-2.5" /> Discovery King
             </span>
           </div>
 
           {/* Core Comparative Stats */}
-          <div className="mt-6 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Total Views</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Views</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {formatNumber(aggregatedStats.tiktok.totalViews)}
               </span>
               {winners.views === 'TikTok' && (
-                <span className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-indigo-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
 
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Avg Engagement</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Avg Engagement</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {aggregatedStats.tiktok.avgEngagement}%
               </span>
               {winners.engagement === 'TikTok' && (
-                <span className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-indigo-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
 
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Followers Gained</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Followers Gained</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {formatNumber(aggregatedStats.tiktok.totalFollowersGained)}
               </span>
               {winners.followers === 'TikTok' && (
-                <span className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-indigo-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
           </div>
 
           {/* Quick Metrics Breakdown */}
-          <div className="mt-6">
-            <h5 className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Keunggulan Utama Platform</h5>
-            <div className="space-y-2.5">
+          <div className="mt-5">
+            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Keunggulan Utama Platform</h5>
+            <div className="space-y-2">
               {platformStrengths.tiktok.map((strength, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-slate-900 dark:text-indigo-400 shrink-0 mt-0.5" />
+                <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 font-medium leading-relaxed">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600 shrink-0 mt-0.5" />
                   <span>{strength}</span>
                 </div>
               ))}
@@ -166,9 +166,9 @@ export default function PlatformComparison({ posts, dailyData }: PlatformCompari
         </div>
 
         {/* Diagnostic Footer */}
-        <div className="bg-slate-50 dark:bg-slate-800/30 p-4 border-t border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <MessageCircle className="h-4 w-4 text-indigo-500 shrink-0" />
-          <span>Format andalan: <strong className="text-slate-700 dark:text-slate-200 uppercase">{aggregatedStats.tiktok.topType}</strong> (Views tertinggi selama momentum Ramadan).</span>
+        <div className="bg-slate-50 p-3.5 text-xs text-slate-500 font-medium flex items-center gap-2">
+          <MessageCircle className="h-4 w-4 text-indigo-600 shrink-0" />
+          <span>Format andalan: <strong className="text-slate-900 uppercase">{aggregatedStats.tiktok.topType}</strong> (Views tertinggi).</span>
         </div>
       </motion.div>
 
@@ -176,70 +176,70 @@ export default function PlatformComparison({ posts, dailyData }: PlatformCompari
       <motion.div
         initial={{ opacity: 0, x: 10 }}
         animate={{ opacity: 1, x: 0 }}
-        className="rounded-2xl border border-slate-100 dark:border-slate-800/60 bg-white dark:bg-slate-900 overflow-hidden shadow-sm flex flex-col justify-between"
+        className="rounded-2xl bg-white overflow-hidden shadow-2xs flex flex-col justify-between"
       >
         <div className="p-6">
-          <div className="flex items-center justify-between border-b border-slate-50 dark:border-slate-800/40 pb-4">
+          <div className="flex items-center justify-between border-b border-slate-100/60 pb-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 p-2.5 text-white">
-                <Instagram className="h-5 w-5" />
+              <div className="rounded-xl bg-rose-600 p-2 text-white shadow-xs">
+                <Instagram className="h-4 w-4" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-800 dark:text-slate-100">Instagram Performance</h4>
-                <p className="text-xs text-slate-400 dark:text-slate-500">Multiformat & Community Core</p>
+                <h4 className="text-base font-bold text-slate-900">Instagram Performance</h4>
+                <p className="text-xs text-slate-500 font-medium">Multiformat & Community Core</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/30 dark:text-rose-400">
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
               <Sparkles className="h-2.5 w-2.5" /> Loyalty King
             </span>
           </div>
 
           {/* Core Comparative Stats */}
-          <div className="mt-6 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Total Views</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Views</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {formatNumber(aggregatedStats.instagram.totalViews)}
               </span>
               {winners.views === 'Instagram' && (
-                <span className="text-[9px] font-semibold text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-rose-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
 
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Avg Engagement</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Avg Engagement</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {aggregatedStats.instagram.avgEngagement}%
               </span>
               {winners.engagement === 'Instagram' && (
-                <span className="text-[9px] font-semibold text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-rose-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
 
-            <div className="rounded-xl bg-slate-50/50 dark:bg-slate-800/20 p-3 flex flex-col">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Followers Gained</span>
-              <span className="text-lg font-bold text-slate-800 dark:text-white mt-1">
+            <div className="rounded-xl bg-slate-50 p-3 flex flex-col">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Followers Gained</span>
+              <span className="text-lg font-extrabold text-slate-900 mt-1">
                 {formatNumber(aggregatedStats.instagram.totalFollowersGained)}
               </span>
               {winners.followers === 'Instagram' && (
-                <span className="text-[9px] font-semibold text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-0.5">
-                  <Award className="h-2.5 w-2.5" /> Paling Unggul
+                <span className="text-[9px] font-bold text-rose-600 mt-1 flex items-center gap-0.5">
+                  <Award className="h-2.5 w-2.5" /> Unggul
                 </span>
               )}
             </div>
           </div>
 
           {/* Quick Metrics Breakdown */}
-          <div className="mt-6">
-            <h5 className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">Keunggulan Utama Platform</h5>
-            <div className="space-y-2.5">
+          <div className="mt-5">
+            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Keunggulan Utama Platform</h5>
+            <div className="space-y-2">
               {platformStrengths.instagram.map((strength, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+                <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 font-medium leading-relaxed">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-rose-600 shrink-0 mt-0.5" />
                   <span>{strength}</span>
                 </div>
               ))}
@@ -248,9 +248,9 @@ export default function PlatformComparison({ posts, dailyData }: PlatformCompari
         </div>
 
         {/* Diagnostic Footer */}
-        <div className="bg-slate-50 dark:bg-slate-800/30 p-4 border-t border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <MessageCircle className="h-4 w-4 text-rose-500 shrink-0" />
-          <span>Format andalan: <strong className="text-slate-700 dark:text-slate-200 uppercase">{aggregatedStats.instagram.topType}</strong> (Paling banyak disimpan & dibagikan ulang oleh komunitas).</span>
+        <div className="bg-slate-50 p-3.5 border-t border-slate-100 text-xs text-slate-500 font-medium flex items-center gap-2">
+          <MessageCircle className="h-4 w-4 text-rose-600 shrink-0" />
+          <span>Format andalan: <strong className="text-slate-900 uppercase">{aggregatedStats.instagram.topType}</strong> (Banyak disimpan).</span>
         </div>
       </motion.div>
     </div>
