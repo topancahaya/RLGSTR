@@ -82,18 +82,15 @@ function Modal({children,onClose,wide}){return <div className="fixed inset-0 z-5
 
 function Kpi({emoji,label,tip,val,note,delay=0,onClick}){const target=typeof val==='number'?val:0;const counted=useCount(target);const shown=typeof val==='number'?fmt(Math.round(counted)):val;
  return <div onClick={onClick} className={'glass border border-white/10 rounded-2xl p-4 card fadeUp grad-border '+(onClick?'cursor-pointer':'')} style={{animationDelay:delay+'ms'}}>
-  <div className="flex items-start justify-between"><span className="text-xl">{emoji}</span><span className="text-sm text-slate-400 text-right">{label}{tip&&<span className="tip inline-flex ml-1 w-4 h-4 rounded-full bg-white/10 items-center justify-center text-xs cursor-help" title={tip}>?</span>}</span></div>
-  <div className="text-2xl font-extrabold mt-2">{shown}</div><div className="text-xs text-slate-400 mt-1">{note}</div></div>}
+  <div className="flex items-start justify-between"><span className="text-xl">{emoji}</span><span className="text-sm text-slate-300 text-right">{label}{tip&&<span className="tip inline-flex ml-1 w-4 h-4 rounded-full bg-white/10 items-center justify-center text-xs cursor-help" title={tip}>?</span>}</span></div>
+  <div className="text-2xl font-extrabold mt-2 text-slate-100">{shown}</div><div className="text-xs text-slate-400 mt-1">{note}</div></div>}
 
 function ChartView({rows,st,onOpen,dark}){
- const key=st.per==='h12'?'h12':'w1', mL=st.met==='views'?'Views':'ER (%)';
- const val=p=>{if(st.met==='views')return p.metrics[key].views??null;const e=er(p.metrics[key]);return e==null?null:+e.toFixed(2)};
- const valStr=p=>{const v=val(p);return v==null?null:v};
- const tick=v=>st.met==='views'?fmt(v):v+"%";
- const tipFmt=v=>st.met==='views'?[fmt(v)+" views"]:[v+"% ER"];
+ const key=st.per==='h12'?'h12':'w1';
+ const tipFmt=(v,name)=>{const t=Array.isArray(name)?name[name.length-1]:name;return [st.met==='views'?fmt(v)+' views':v+'% ER',t]};
  const axisColor=dark?'#94a3b8':'#64748b', grid=dark?'#334155':'#e2e8f0';
  if(st.type==='table')return <div className="overflow-auto scroll"><table className="w-full text-sm whitespace-nowrap">
-  <thead><tr className="text-slate-400 text-left border-b border-white/10">{[['Konten'],['Platform'],['Tanggal'],['Views 12 jam'],['ER 12 jam'],['Views 1 minggu'],['ER 1 minggu']].map((h,i)=><th key={i} className="py-2 px-2">{h[0]}</th>)}</tr></thead>
+  <thead><tr className="text-slate-300 text-left border-b border-white/10">{[['Konten'],['Platform'],['Tanggal'],['Views 12 jam'],['ER 12 jam'],['Views 1 minggu'],['ER 1 minggu']].map((h,i)=><th key={i} className="py-2 px-2">{h[0]}</th>)}</tr></thead>
   <tbody>{rows.map(p=><tr key={p.id} onClick={()=>onOpen(p.id)} className="border-b border-white/5 hover:bg-white/5 cursor-pointer">
    <td className="py-2 px-2 flex items-center gap-2"><img src={thumbOf(p)} className="w-7 h-7 rounded"/>{esc(short(p.caption))}</td>
    <td className="py-2 px-2">{pname(p.platform)}</td><td className="py-2 px-2">{dt(p.postedAt)}</td>
@@ -101,15 +98,23 @@ function ChartView({rows,st,onOpen,dark}){
    <td className="py-2 px-2">{p.metrics.w1.views==null?<span className="text-amber-400">Belum 7 hari</span>:fmt(p.metrics.w1.views)}</td><td className="py-2 px-2">{p.metrics.w1.views==null?'—':pct(er(p.metrics.w1))}</td></tr>)}</tbody></table></div>;
  const ds=[];if(st.per!=='w1')ds.push({name:'12 jam',key:'h12',color:'#14b8a6'});
  if(st.per!=='h12')ds.push({name:'1 minggu',key:'w1',color:'#6366f1'});
- const lab=rows.map(p=>st.view==='timeline'?dt(p.postedAt):short(p.caption));
- const data=rows.map((p,i)=>{const o={name:lab[i]};ds.forEach(d=>{const e=er(p.metrics[d.key]);o[d.name]=st.met==='views'?(p.metrics[d.key].views??null):(e==null?null:+e.toFixed(2))});return o});
+ const lab=rows.map((p,i)=>st.view==='timeline'?(dt(p.postedAt)+' · '+(i+1)):(i+1)+'. '+short(p.caption));
+ const data=rows.map((p,i)=>{const o={id:p.id,name:lab[i]};ds.forEach(d=>{const e=er(p.metrics[d.key]);o[d.name]=st.met==='views'?(p.metrics[d.key].views??null):(e==null?null:+e.toFixed(2))});return o});
  const hz=st.type==='hbar',ShowLabel=rows.length<=10&&st.type!=='line';
- const common=<><CartesianGrid strokeDasharray="3 3" stroke={grid}/><XAxis dataKey="name" tick={{fontSize:11,fill:axisColor}} type={hz?'number':'category'}/><YAxis dataKey="name" tick={{fontSize:11,fill:axisColor}} type={hz?'category':'number'}/><Tooltip contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:11}} formatter={tipFmt}/><Legend wrapperStyle={{fontSize:11}}/></>;
- const bars=ds.map(d=><Bar key={d.name} dataKey={d.name} fill={d.color} radius={hz?[0,6,6,0]:[6,6,0,0]} maxBarThickness={26} onClick={()=>onOpen(rows[0]&&rows[0].id)}>
+ const chartH=hz?Math.max(320,rows.length*48+90):390;
+ const pick=pl=>{if(pl&&pl.id)onOpen(pl.id)};
+ const vTick=v=>st.met==='views'?fmt(v):v+'%';
+ const ax=(extra={})=>({fontSize:rows.length>12?10:11,fill:axisColor,...extra});
+ const M={top:8,right:18,bottom:4,left:0};
+ const common=<><CartesianGrid strokeDasharray="3 3" stroke={grid}/>
+  {hz?<><XAxis type="number" tick={ax()} tickFormatter={vTick}/><YAxis dataKey="name" type="category" width={200} tick={ax()}/></>
+      :<><XAxis dataKey="name" type="category" tick={ax()} interval={0} angle={-34} textAnchor="end" height={92}/><YAxis type="number" tick={ax()} tickFormatter={vTick} width={64}/></>}
+  <Tooltip contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:12}} formatter={tipFmt}/><Legend verticalAlign="top" align="right" height={28} wrapperStyle={{fontSize:12}}/></>;
+ const bars=ds.map(d=><Bar key={d.name} dataKey={d.name} fill={d.color} radius={hz?[0,6,6,0]:[6,6,0,0]} maxBarThickness={26} onClick={d=>pick(d)}>
    {ShowLabel&&<LabelList dataKey={d.name} position={hz?'right':'top'} formatter={v=>st.met==='views'?fmt(v):pct(v)} style={{fontSize:11,fill:axisColor}}/>}</Bar>);
- return <div className="h-72 w-full"><ResponsiveContainer width="100%" height="100%">
-  {st.type==='line'?<LineChart data={data} onClick={e=>{if(e&&e.activePayload&&e.activePayload.length)onOpen(rows[e.activePayload[0].payload.name])}}>{common}{ds.map(d=><Line key={d.name} type="monotone" dataKey={d.name} stroke={d.color} strokeWidth={2.5} dot={{r:3}} connectNulls/>)}</LineChart>
-  :<BarChart data={data} layout={hz?'vertical':'horizontal'} onClick={e=>{if(e&&e.activePayload&&e.activePayload.length){const nm=e.activePayload[0].payload.name;const idx=lab.indexOf(nm);if(idx>=0)onOpen(rows[idx].id)}}}>{common}{bars}</BarChart>}
+ return <div style={{height:chartH}} className="w-full"><ResponsiveContainer width="100%" height="100%">
+  {st.type==='line'?<LineChart data={data} margin={M} onClick={e=>{const pl=e&&e.activePayload&&e.activePayload[0]&&e.activePayload[0].payload;pick(pl)}}>{common}{ds.map(d=><Line key={d.name} type="monotone" dataKey={d.name} stroke={d.color} strokeWidth={2.5} dot={{r:4}} activeDot={{r:6}} connectNulls/>)}</LineChart>
+  :<BarChart data={data} layout={hz?'vertical':'horizontal'} margin={M} onClick={e=>{const pl=e&&e.activePayload&&e.activePayload[0]&&e.activePayload[0].payload;pick(pl)}}>{common}{bars}</BarChart>}
  </ResponsiveContainer></div>}
 
 function App(){
