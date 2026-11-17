@@ -15,7 +15,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 *{box-sizing:border-box}
-body{font-family:'Inter',system-ui,sans-serif;transition:background-color .4s,color .4s;margin:0}
+body{font-family:'Inter',system-ui,sans-serif;transition:background-color .4s,color .4s;margin:0;font-size:15px;line-height:1.5}
 .glass{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
 .card:hover{transform:translateY(-4px)}
@@ -74,7 +74,7 @@ function useCount(target,dur=800){const [v,setV]=useState(target);const from=use
  return v}
 
 function Seg({value,onChange,options,cls=''}){return <div className={'inline-flex rounded-full p-1 glass border border-white/10 '+cls}>
- {options.map(o=>{const val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;return <button key={val} onClick={()=>onChange(val)} className={'px-3 py-1.5 rounded-full text-xs font-medium transition card whitespace-nowrap '+(value===val?'bg-blue-600 text-white shadow-lg shadow-blue-500/30':'text-slate-300 hover:bg-white/10')}>{lab}</button>})}
+ {options.map(o=>{const val=Array.isArray(o)?o[0]:o,lab=Array.isArray(o)?o[1]:o;return <button key={val} onClick={()=>onChange(val)} className={'px-3 py-1.5 rounded-full text-xs font-medium transition card whitespace-nowrap '+(value===val?'bg-teal-500 text-white shadow-lg shadow-teal-500/30':'text-slate-300 hover:bg-white/10')}>{lab}</button>})}
  </div>}
 
 function Modal({children,onClose,wide}){return <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-3 sm:p-6 pop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
@@ -185,9 +185,9 @@ function App(){
   {toastMsg&&<div className="fixed top-4 right-4 z-[60] pop px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-medium shadow-xl">{toastMsg}</div>}
   <div className="flex">
    <aside className={'hidden md:flex flex-col transition-all duration-300 glass border-r '+glass+' '+(mini?'w-16':'w-56')+' min-h-screen p-3 sticky top-0 h-screen'}>
-    <div className="flex items-center gap-2 mb-6"><span className="text-xl text-blue-400">✦</span>{!mini&&<span className="font-extrabold tracking-tight text-slate-100">inkbest</span>}
+    <div className="flex items-center gap-2 mb-6"><span className="text-xl text-teal-300">✦</span>{!mini&&<span className="font-extrabold tracking-tight text-slate-100">inkbest</span>}
      <button onClick={()=>setMini(!mini)} className="ml-auto text-xs text-slate-400">{mini?'⇥':'⇤'}</button></div>
-    <nav className="space-y-1 flex-1">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} title={label} className={'w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition card text-sm '+(page===id?'bg-blue-600/20 text-blue-400 border border-blue-500/30':'text-slate-200 hover:bg-white/10')}><span className="text-base w-5 text-center">{ic}</span>{!mini&&<span>{label}</span>}</button>)}</nav>
+    <nav className="space-y-1 flex-1">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} title={label} className={'w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition card text-sm '+(page===id?'bg-teal-500/20 text-teal-300 border border-teal-400/30':'text-slate-200 hover:bg-white/10')}><span className="text-base w-5 text-center">{ic}</span>{!mini&&<span>{label}</span>}</button>)}</nav>
     <button onClick={()=>setDark(!dark)} className={'w-full flex items-center gap-2 px-2.5 py-2.5 rounded-xl border '+glass+' text-slate-200 card text-sm'}><span>{dark?'🌙':'☀️'}</span>{!mini&&<span>{dark?'Night mode':'Day mode'}</span>}</button>
     <button onClick={session?doLogout:()=>setShowLogin(true)} className={'mt-2 w-full flex items-center gap-2 px-2.5 py-2.5 rounded-xl text-sm card '+(session?'bg-rose-500/20 text-rose-300':'bg-amber-500/20 text-amber-300')}><span>{session?'🚪':'🔑'}</span>{!mini&&<span>{session?'Keluar':'Masuk'}</span>}</button>
    </aside>
@@ -200,7 +200,7 @@ function App(){
      <div className="text-right"><div className="text-xs text-slate-400">{session?session.user.email:'Mode lihat (publik)'}</div>
       <div className="text-xs text-slate-500">Data tersimpan online · Supabase</div></div>
     </header>
-    {mobileNav&&<div className="md:hidden mb-3 grid grid-cols-4 gap-2 pop">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} className={'text-xs py-2 rounded-xl glass border border-white/10 '+(page===id?'text-blue-400':'text-slate-200')}>{ic}<br/>{label}</button>)}</div>}
+    {mobileNav&&<div className="md:hidden mb-3 grid grid-cols-4 gap-2 pop">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} className={'text-xs py-2 rounded-xl glass border border-white/10 '+(page===id?'text-teal-300':'text-slate-200')}>{ic}<br/>{label}</button>)}</div>}
 
     {(page==='dash'||page==='timeline')&&<>
      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
@@ -211,7 +211,7 @@ function App(){
      </div>
      <div className="glass border border-white/10 rounded-2xl p-3 sm:p-4 mb-3 card">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-       <div className="flex gap-1 rounded-full glass border border-white/10 p-1">{[['compare','Perbandingan Konten'],['timeline','Timeline']].map(([v,l])=><button key={v} onClick={()=>set('view',v)} className={'px-3 py-1.5 rounded-full text-xs font-semibold card '+(st.view===v?'bg-blue-600 text-white':'text-slate-300')}>{l}</button>)}</div>
+       <div className="flex gap-1 rounded-full glass border border-white/10 p-1">{[['compare','Perbandingan Konten'],['timeline','Timeline']].map(([v,l])=><button key={v} onClick={()=>set('view',v)} className={'px-3 py-1.5 rounded-full text-xs font-semibold card '+(st.view===v?'bg-teal-500 text-white':'text-slate-300')}>{l}</button>)}</div>
        <div className="ml-auto flex flex-wrap gap-2">
         <Seg value={st.plat} onChange={v=>set('plat',v)} options={[['all','Semua'],['tiktok','TikTok'],['instagram','Instagram']]}/>
         <Seg value={st.per} onChange={v=>set('per',v)} options={[['h12','12 jam'],['w1','1 minggu'],['both','Keduanya']]}/>
@@ -220,7 +220,7 @@ function App(){
        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-       <button onClick={()=>setDrawer(true)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white card">Pilih konten ({selRows.length} dipilih)</button>
+       <button onClick={()=>setDrawer(true)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-teal-500 text-white card">Pilih konten ({selRows.length} dipilih)</button>
        <Seg value={st.type} onChange={v=>set('type',v)} options={[['bar','Batang'],['line','Garis'],['hbar','Batang horizontal'],['table','Tabel']]}/>
        <span className="ml-auto text-sm text-slate-400">Jenis diagram</span>
       </div>
@@ -240,7 +240,7 @@ function App(){
       <div className="flex flex-wrap gap-2 mb-4 items-center">
        <input value={cmsQ} onChange={e=>setCmsQ(e.target.value)} placeholder="Cari caption…" className="rounded-full px-3 py-1.5 text-xs glass border border-white/10 bg-slate-900 text-slate-100 w-48"/>
        <Seg value={cmsPlat} onChange={setCmsPlat} options={[['all','Semua'],['tiktok','TikTok'],['instagram','Instagram']]}/>
-       <button onClick={()=>setFormId(null)} className="ml-auto px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs card">＋ Tambah Konten</button>
+       <button onClick={()=>setFormId(null)} className="ml-auto px-3 py-1.5 rounded-full bg-teal-500 text-white text-xs card">＋ Tambah Konten</button>
        <button onClick={async()=>{if(await load())toast('↻ Data terbaru dimuat')}} className="px-3 py-1.5 rounded-full glass border border-white/10 text-slate-200 text-xs card">↻ Muat ulang data</button>
        <button onClick={()=>dl('inkbest-konten-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({exportedAt:new Date().toISOString(),account:ACCOUNT,posts:P},null,2),'application/json')} className="px-3 py-1.5 rounded-full glass border border-white/10 text-slate-200 text-xs card">⬇ Export JSON</button>
        <button onClick={()=>fileJson.current.click()} className="px-3 py-1.5 rounded-full glass border border-white/10 text-slate-200 text-xs card">⬆ Import JSON</button>
@@ -259,7 +259,7 @@ function App(){
 
     {page==='set'&&<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
      <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Penyimpanan data</p><p className="text-sm text-slate-400 leading-relaxed">Data tersimpan online (Supabase) dan sama untuk semua orang di kantor. Gunakan Export JSON di Kelola Konten untuk backup.</p><p className="text-xs text-slate-500 mt-2">Koneksi akun · Supabase Auth</p></div>
-     <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Tampilan</p><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Mode gelap</span><button onClick={()=>setDark(!dark)} className={'w-11 h-6 rounded-full '+(dark?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(dark?'translate-x-5':'translate-x-0.5')}/></button></div><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Sidebar ringkas</span><button onClick={()=>setMini(!mini)} className={'w-11 h-6 rounded-full '+(mini?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(mini?'translate-x-5':'translate-x-0.5')}/></button></div></div>
+     <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Tampilan</p><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Mode gelap</span><button onClick={()=>setDark(!dark)} className={'w-11 h-6 rounded-full '+(dark?'bg-teal-500':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(dark?'translate-x-5':'translate-x-0.5')}/></button></div><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Sidebar ringkas</span><button onClick={()=>setMini(!mini)} className={'w-11 h-6 rounded-full '+(mini?'bg-teal-500':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(mini?'translate-x-5':'translate-x-0.5')}/></button></div></div>
      <div className="md:col-span-2 glass border border-white/10 rounded-2xl p-4 card"><p className="text-xs font-bold text-slate-100 mb-2">Tentang</p><p className="text-sm text-slate-400">Dashboard performa konten untuk {ACCOUNT} / inkbest creative. Versi 2.0 · React + Recharts + Tailwind + Supabase · deploy via Vercel.</p></div>
     </div>}
     <footer className="mt-6 text-center text-xs text-slate-500 pb-2">inkbest creative · performa konten</footer>
@@ -280,7 +280,7 @@ function App(){
     <span className="inline-block px-2 py-1 rounded-full text-xs bg-teal-500/20 text-teal-300">{pname(p.platform)} · {p.type}</span>
     <img src={thumbOf(p)} className="w-full h-44 object-cover rounded-xl mt-3"/>
     <h2 className="text-base font-bold mt-3 text-slate-100">{esc(p.caption)}</h2>
-    {p.url&&<a href={p.url} target="_blank" rel="noopener" className="text-xs text-blue-400 font-semibold">Buka postingan ↗</a>}
+    {p.url&&<a href={p.url} target="_blank" rel="noopener" className="text-xs text-teal-300 font-semibold">Buka postingan ↗</a>}
     <p className="text-sm text-slate-400 mt-1">Diunggah {dtFull(p.postedAt)}</p>
     <div className="grid grid-cols-2 gap-2 mt-4">
      <div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-400">Views 1 minggu</p><p className="text-lg font-bold text-slate-100">{b.views==null?'Belum 7 hari ⏳':fmt(b.views)}</p><p className="text-xs text-slate-400">{fmt(a.views)} di 12 jam pertama</p></div>
@@ -290,20 +290,20 @@ function App(){
      {row('Views','views')}{row('Like','likes')}{row('Komentar','comments')}{row('Share','shares')}{row('Save','saves')}{row('Followers baru','followersGained')}
      <tr><td className="py-1.5 font-bold">Engagement rate</td><td className="py-1.5 text-right font-bold">{pct(er(a))}</td><td className="py-1.5 text-right font-bold">{pct(er(b))}</td></tr>
     </tbody></table>
-    {session&&<button onClick={()=>{setFormId(p.id);setDetail(null)}} className="mt-4 w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">✎ Edit konten</button>}
+    {session&&<button onClick={()=>{setFormId(p.id);setDetail(null)}} className="mt-4 w-full py-2 rounded-xl bg-teal-500 text-white text-xs font-semibold">✎ Edit konten</button>}
    </Modal>})()}
 
   {formId!==undefined&&(()=>{const p=formId?P.find(x=>x.id===formId):null;return <FormModal p={p} onClose={()=>setFormId(undefined)} SB={SB} onSaved={async m=>{await load();setFormId(undefined);toast(m)}}/>})()}
   {showLogin&&<Modal onClose={()=>setShowLogin(false)}><h2 className="text-base font-bold text-slate-100 mb-1">🔑 Masuk</h2><p className="text-sm text-slate-400 mb-3">Khusus tim yang mengelola konten.</p><form onSubmit={doLogin} className="space-y-3">
    <label className="block text-xs text-slate-300">Email<input name="email" type="email" placeholder="nama@kantor.com" className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
    <label className="block text-xs text-slate-300">Password<input name="password" type="password" className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
-   <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={()=>setShowLogin(false)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Masuk</button></div>
+   <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={()=>setShowLogin(false)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button type="submit" className="px-4 py-2 rounded-xl bg-teal-500 text-white text-xs font-semibold">Masuk</button></div>
   </form></Modal>}
   {confirmDel&&<Modal onClose={()=>setConfirmDel(null)}><h2 className="text-base font-bold text-slate-100 mb-2">🗑 Hapus konten?</h2><p className="text-xs text-slate-400 mb-4">Data yang dihapus tidak bisa dikembalikan kecuali dari file Export.</p><div className="flex justify-end gap-2"><button onClick={()=>setConfirmDel(null)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button onClick={()=>delPost(confirmDel)} className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold">Hapus</button></div></Modal>}
   {csvPrev&&(()=>{const ok=csvPrev.items.filter(i=>!i.errs.length),nNew=ok.filter(i=>!i.match).length,nUp=ok.length-nNew;
-   return <Modal onClose={()=>setCsvPrev(null)} wide><h2 className="text-base font-bold text-slate-100 mb-1">⬆ Pratinjau import CSV</h2><p className="text-sm text-slate-400 mb-3">{csvPrev.name} · {csvPrev.items.length} baris · <b className="text-emerald-400">{nNew} baru</b> · <b className="text-blue-400">{nUp} diperbarui</b> · <b className="text-rose-400">{csvPrev.items.length-ok.length} error</b></p>
-    <div className="max-h-72 overflow-auto scroll"><table className="w-full text-sm"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-1">Baris</th><th>Status</th><th>Caption</th><th>Views 12j</th><th>Views 7h</th></tr></thead><tbody>{csvPrev.items.map(i=><tr key={i.line} className="border-b border-white/5"><td className="py-1">{i.line}</td><td className={i.errs.length?'text-rose-400':i.match?'text-blue-400':'text-emerald-400'}>{i.errs.length?'⚠️ '+esc(i.errs.join('; ')):i.match?'↻ Update':'＋ Baru'}</td><td className="max-w-[240px] truncate">{esc(i.cap)}</td><td>{fmt(i.row.h12_views)}</td><td>{fmt(i.row.w1_views)}</td></tr>)}</tbody></table></div>
-    <div className="flex justify-end gap-2 mt-4"><button onClick={()=>setCsvPrev(null)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={!ok.length} onClick={async()=>{const ins=ok.filter(i=>!i.match).map(i=>i.row);if(ins.length){const{error}=await SB.from('posts').insert(ins);if(error)return toast('⚠️ '+error.message)}for(const i of ok.filter(i=>i.match)){const{error}=await SB.from('posts').update(i.row).eq('id',i.match.id);if(error)return toast('⚠️ '+error.message)}await load();setCsvPrev(null);toast(`✅ ${nNew} baru, ${nUp} diperbarui`)}} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-40">Simpan {ok.length} baris</button></div>
+   return <Modal onClose={()=>setCsvPrev(null)} wide><h2 className="text-base font-bold text-slate-100 mb-1">⬆ Pratinjau import CSV</h2><p className="text-sm text-slate-400 mb-3">{csvPrev.name} · {csvPrev.items.length} baris · <b className="text-emerald-400">{nNew} baru</b> · <b className="text-teal-300">{nUp} diperbarui</b> · <b className="text-rose-400">{csvPrev.items.length-ok.length} error</b></p>
+    <div className="max-h-72 overflow-auto scroll"><table className="w-full text-sm"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-1">Baris</th><th>Status</th><th>Caption</th><th>Views 12j</th><th>Views 7h</th></tr></thead><tbody>{csvPrev.items.map(i=><tr key={i.line} className="border-b border-white/5"><td className="py-1">{i.line}</td><td className={i.errs.length?'text-rose-400':i.match?'text-teal-300':'text-emerald-400'}>{i.errs.length?'⚠️ '+esc(i.errs.join('; ')):i.match?'↻ Update':'＋ Baru'}</td><td className="max-w-[240px] truncate">{esc(i.cap)}</td><td>{fmt(i.row.h12_views)}</td><td>{fmt(i.row.w1_views)}</td></tr>)}</tbody></table></div>
+    <div className="flex justify-end gap-2 mt-4"><button onClick={()=>setCsvPrev(null)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={!ok.length} onClick={async()=>{const ins=ok.filter(i=>!i.match).map(i=>i.row);if(ins.length){const{error}=await SB.from('posts').insert(ins);if(error)return toast('⚠️ '+error.message)}for(const i of ok.filter(i=>i.match)){const{error}=await SB.from('posts').update(i.row).eq('id',i.match.id);if(error)return toast('⚠️ '+error.message)}await load();setCsvPrev(null);toast(`✅ ${nNew} baru, ${nUp} diperbarui`)}} className="px-4 py-2 rounded-xl bg-teal-500 text-white text-xs font-semibold disabled:opacity-40">Simpan {ok.length} baris</button></div>
    </Modal>})()}
  </div>
 }
@@ -334,7 +334,7 @@ function FormModal({p,onClose,SB,onSaved}){
    <div className="col-span-2"><p className="text-xs font-semibold text-slate-300 mb-2">Metrik</p><div className="grid grid-cols-3 gap-2"><span/><span className="text-sm text-slate-400">12 jam</span><span className="text-sm text-slate-400">1 minggu</span>{MF.map(([mk,l])=>metricRow(mk,l))}</div></div>
    <div className="col-span-2 flex gap-6 text-xs"><span className="text-slate-400">ER 12 jam (otomatis): <b className="text-slate-100">{pct(er12)}</b></span><span className="text-slate-400">ER 1 minggu: <b className="text-slate-100">{er1w}</b></span></div>
    {err&&<p className="col-span-2 text-xs text-rose-400">{err}</p>}
-   <div className="col-span-2 flex justify-end gap-2 pt-2"><button type="button" onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={busy} type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-50">{busy?'Menyimpan…':p?'Simpan perubahan':'Simpan konten'}</button></div>
+   <div className="col-span-2 flex justify-end gap-2 pt-2"><button type="button" onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={busy} type="submit" className="px-4 py-2 rounded-xl bg-teal-500 text-white text-xs font-semibold disabled:opacity-50">{busy?'Menyimpan…':p?'Simpan perubahan':'Simpan konten'}</button></div>
   </form>
  </Modal>
 }
