@@ -10,51 +10,117 @@
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="bg-slate-100 text-slate-800">
 <div id="root"></div>
 <script type="text/babel">
 const { useState, useMemo } = React;
-const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } = Recharts;
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } = Recharts;
+
 const DATA = [
-  { id:1, title:"Bulan dibelah, Boomer Quraisy", platform:"TikTok", views12h:12000, views1w:445000, er:12.4 },
-  { id:2, title:"Dajjal cuma dapet trial", platform:"TikTok", views12h:45000, views1w:310000, er:15.2 },
-  { id:3, title:"Udah liat laut kebelah", platform:"TikTok", views12h:40000, views1w:445000, er:20.6 },
-  { id:4, title:"Musa AS magang ke Khidir", platform:"Instagram", views12h:22000, views1w:180000, er:11.8 },
-  { id:5, title:"Tukang prank kesayangan Nabi", platform:"Instagram", views12h:35000, views1w:260000, er:16.1 },
+  { id:1, title:"Bulan dibelah, Boomer Quraisy", platform:"TikTok", date:"2026-10-11", views12h:12000, views1w:445000, er:12.4 },
+  { id:2, title:"Bulan dibelah, Boomer Quraisy", platform:"Instagram", date:"2026-10-11", views12h:8000, views1w:120000, er:9.1 },
+  { id:3, title:"Dajjal cuma dapet trial", platform:"TikTok", date:"2026-11-08", views12h:45000, views1w:310000, er:15.2 },
+  { id:4, title:"Dinukil kisah israiliyyat", platform:"TikTok", date:"2026-09-27", views12h:6000, views1w:95000, er:7.3 },
+  { id:5, title:"Musa AS magang ke Khidir", platform:"Instagram", date:"2026-11-01", views12h:22000, views1w:180000, er:11.8 },
+  { id:6, title:"Dinukil kisah israiliyyat", platform:"Instagram", date:"2026-09-27", views12h:5000, views1w:72000, er:6.5 },
+  { id:7, title:"Dajjal cuma dapet trial", platform:"Instagram", date:"2026-11-08", views12h:30000, views1w:210000, er:13.0 },
+  { id:8, title:"Udah liat laut kebelah", platform:"TikTok", date:"2026-10-04", views12h:40000, views1w:445000, er:20.6 },
+  { id:9, title:"Musa AS magang ke Khidir", platform:"TikTok", date:"2026-11-01", views12h:18000, views1w:150000, er:10.2 },
+  { id:10, title:"Udah liat laut kebelah", platform:"Instagram", date:"2026-10-04", views12h:25000, views1w:190000, er:14.5 },
+  { id:11, title:"Tukang prank kesayangan Nabi", platform:"Instagram", date:"2026-10-18", views12h:35000, views1w:260000, er:16.1 },
+  { id:12, title:"Tukang prank kesayangan Nabi", platform:"TikTok", date:"2026-10-18", views12h:28000, views1w:230000, er:12.9 },
+  { id:13, title:"Turut prihatin asap karhutla", platform:"Instagram", date:"2026-10-25", views12h:9000, views1w:60000, er:5.4 },
+  { id:14, title:"Your next opponent is YOU", platform:"TikTok", date:"2026-09-18", views12h:15000, views1w:110000, er:8.7 },
+  { id:15, title:"Mindfulness dalam chaos", platform:"TikTok", date:"2026-09-18", views12h:13000, views1w:98000, er:7.9 },
+  { id:16, title:"Mindfulness dalam chaos", platform:"Instagram", date:"2026-09-20", views12h:11000, views1w:85000, er:6.8 },
+  { id:17, title:"Turut prihatin asap karhutla", platform:"TikTok", date:"2026-10-25", views12h:10000, views1w:70000, er:5.9 },
+  { id:18, title:"Pas Iblis nyob Gaslighting", platform:"Instagram", date:"2026-11-15", views12h:50000, views1w:380000, er:17.3 },
+  { id:19, title:"Hikmah dari mana aja", platform:"TikTok", date:"2026-11-15", views12h:42000, views1w:330000, er:15.8 },
 ];
-function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1).replace('.0','')+' jt'; if(n>=1e3) return (n/1e3).toFixed(1).replace('.0','')+' rb'; return n.toLocaleString('id-ID'); }
+
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1).replace(".0","")+" jt"; if(n>=1e3) return (n/1e3).toFixed(1).replace(".0","")+" rb"; return n.toLocaleString("id-ID"); }
+
 function App(){
-  const [platform,setPlatform]=useState("Semua");
-  const [period,setPeriod]=useState("1 minggu");
-  const filtered = DATA.filter(d=>platform==="Semua"||d.platform===platform);
-  const total = filtered.reduce((a,d)=>a+(period==="12 jam"?d.views12h:d.views1w),0);
-  const avg = (filtered.reduce((a,d)=>a+d.er,0)/filtered.length).toFixed(1);
-  const chartData = filtered.map(d=>({name:d.title.slice(0,16), views: period==="12 jam"?d.views12h:d.views1w, er:d.er}));
+  const [platform, setPlatform] = useState("Semua");
+  const [period, setPeriod] = useState("1 minggu");
+  const [selected, setSelected] = useState(new Set(DATA.map(function(d){return d.id;})));
+  const filtered = useMemo(function(){ return DATA.filter(function(d){ return platform==="Semua" || d.platform===platform; }); }, [platform]);
+  const selData = useMemo(function(){ return filtered.filter(function(d){ return selected.has(d.id); }); }, [filtered, selected]);
+  const totalViews = useMemo(function(){ return selData.reduce(function(a,d){ return a + (period==="12 jam"?d.views12h:d.views1w); },0); }, [selData,period]);
+  const avgER = useMemo(function(){ var w=selData.filter(function(d){return d.er!=null;}); if(!w.length) return null; return (w.reduce(function(a,d){return a+d.er;},0)/w.length).toFixed(1); }, [selData]);
+  const topViews = useMemo(function(){ return [...selData].sort(function(a,b){ return (period==="12 jam"?b.views12h-a.views12h:b.views1w-a.views1w); }).slice(0,5); }, [selData,period]);
+  const topER = useMemo(function(){ return [...selData].sort(function(a,b){ return b.er-a.er; }).slice(0,5); }, [selData]);
+  const chartData = selData.map(function(d){ return { name:d.title.slice(0,12), views: period==="12 jam"?d.views12h:d.views1w, er:d.er }; });
+  const tiktokCount = filtered.filter(function(d){return d.platform==="TikTok";}).length;
+  const igCount = filtered.filter(function(d){return d.platform==="Instagram";}).length;
+  const toggle = function(id){ setSelected(function(s){ var n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n; }); };
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <h1 className="text-2xl font-bold mb-4">Dashboard Performa Konten</h1>
-      <div className="flex gap-2 mb-4">
-        {["Semua","TikTok","Instagram"].map(p=><button key={p} onClick={()=>setPlatform(p)} className={`px-3 py-1 rounded ${platform===p?'bg-blue-600 text-white':'bg-white border'}`}>{p}</button>)}
-        {["12 jam","1 minggu"].map(p=><button key={p} onClick={()=>setPeriod(p)} className={`px-3 py-1 rounded ${period===p?'bg-blue-600 text-white':'bg-white border'}`}>{p}</button>)}
+    <div className="min-h-screen p-4">
+      <div className="flex justify-between items-center mb-3">
+        <h1 className="text-lg font-bold">Performa Konten — inkbest</h1>
+        <div className="flex gap-2 text-xs">
+          {["Semua","TikTok","Instagram"].map(function(p){ return <button key={p} onClick={function(){setPlatform(p);}} className={"px-2 py-1 rounded "+(platform===p?"bg-blue-600 text-white":"border bg-white")}>{p}</button>; })}
+          {["12 jam","1 minggu"].map(function(p){ return <button key={p} onClick={function(){setPeriod(p);}} className={"px-2 py-1 rounded "+(period===p?"bg-blue-600 text-white":"border bg-white")}>{p}</button>; })}
+          <button className="px-2 py-1 border rounded bg-white">Export</button>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="bg-white p-4 rounded-xl border"><p className="text-xs text-slate-500">Total views</p><p className="text-2xl font-bold">{fmt(total)}</p></div>
-        <div className="bg-white p-4 rounded-xl border"><p className="text-xs text-slate-500">Rata-rata ER</p><p className="text-2xl font-bold">{avg}%</p></div>
+      <div className="grid grid-cols-3 gap-3 mb-3">
+        <div className="bg-white p-3 rounded-lg border"><p className="text-xs text-slate-500">Total views</p><p className="text-xl font-bold">{fmt(totalViews)}</p><p className="text-xs text-green-600">sel {selData.length}/{filtered.length}</p></div>
+        <div className="bg-white p-3 rounded-lg border"><p className="text-xs text-slate-500">Rata-rata ER</p><p className="text-xl font-bold">{avgER!=null?avgER+"%":"N/A"}</p></div>
+        <div className="bg-white p-3 rounded-lg border"><p className="text-xs text-slate-500">Konten</p><p className="text-xl font-bold">{filtered.length}</p><p className="text-xs text-slate-400">{filtered.filter(function(d){return true;}).length} total</p></div>
       </div>
-      <div className="bg-white p-4 rounded-xl border h-80">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData}>
-            <XAxis dataKey="name" tick={{fontSize:10}} />
-            <YAxis tick={{fontSize:10}} />
-            <Tooltip />
-            <Bar dataKey="views" fill="#3b82f6" />
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-white p-3 rounded-lg border col-span-2">
+          <p className="text-xs font-semibold mb-1">Views per konten</p>
+          <div className="h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <XAxis dataKey="name" tick={{fontSize:9}} />
+                <YAxis tick={{fontSize:9}} />
+                <Tooltip />
+                <Bar dataKey="views" fill="#3b82f6" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="bg-white p-3 rounded-lg border">
+          <p className="text-xs font-semibold mb-1">Top 5 (Views)</p>
+          <div className="space-y-1 text-xs">
+            {topViews.map(function(d){ return <div key={d.id} className="flex justify-between"><span className="truncate">{d.title.slice(0,18)}</span><span className="font-bold">{fmt(period==="12 jam"?d.views12h:d.views1w)}</span></div>; })}
+          </div>
+        </div>
+        <div className="bg-white p-3 rounded-lg border col-span-2">
+          <p className="text-xs font-semibold mb-1">ER per konten</p>
+          <div className="h-24">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <XAxis dataKey="name" tick={{fontSize:9}} />
+                <YAxis tick={{fontSize:9}} />
+                <Tooltip />
+                <Bar dataKey="er" fill="#14b8a6" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="bg-white p-3 rounded-lg border">
+          <p className="text-xs font-semibold mb-1">Platform split</p>
+          <div className="flex items-center gap-2 mt-2">
+            <div className="w-16 h-16 rounded-full border-8 border-blue-500 border-r-teal-400"></div>
+            <div className="text-xs"><p>TikTok {tiktokCount}</p><p>IG {igCount}</p></div>
+          </div>
+        </div>
+        <div className="bg-white p-3 rounded-lg border col-span-3">
+          <p className="text-xs font-semibold mb-1">Daftar konten (ringkas) — klik untuk pilih</p>
+          <div className="grid grid-cols-3 gap-1 text-xs">
+            {filtered.map(function(d){ return <div key={d.id} onClick={function(){toggle(d.id);}} className={"p-1 border rounded truncate cursor-pointer "+(selected.has(d.id)?"bg-blue-50 border-blue-300":"")}>{d.title.slice(0,22)} · {fmt(period==="12 jam"?d.views12h:d.views1w)}</div>; })}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 </body>
 </html>
