@@ -1,6 +1,0 @@
-{
-  "name": "RLGSTR Scope",
-  "description": "Premium Social Media Statistics & Performance Reporting Dashboard under RLGSTR Scope theme. Features automated KPI tracking, TikTok vs Instagram side-by-side comparison, Islamic event highlights, anomaly alerts, and simplified presentation insights.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
