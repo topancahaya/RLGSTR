@@ -82,8 +82,8 @@ function Modal({children,onClose,wide}){return <div className="fixed inset-0 z-5
 
 function Kpi({emoji,label,tip,val,note,delay=0,onClick}){const target=typeof val==='number'?val:0;const counted=useCount(target);const shown=typeof val==='number'?fmt(Math.round(counted)):val;
  return <div onClick={onClick} className={'glass border border-white/10 rounded-2xl p-4 card fadeUp grad-border '+(onClick?'cursor-pointer':'')} style={{animationDelay:delay+'ms'}}>
-  <div className="flex items-start justify-between"><span className="text-xl">{emoji}</span><span className="text-[11px] text-slate-400 text-right">{label}{tip&&<span className="tip inline-flex ml-1 w-4 h-4 rounded-full bg-white/10 items-center justify-center text-[9px] cursor-help" title={tip}>?</span>}</span></div>
-  <div className="text-2xl font-extrabold mt-2">{shown}</div><div className="text-[10px] text-slate-400 mt-1">{note}</div></div>}
+  <div className="flex items-start justify-between"><span className="text-xl">{emoji}</span><span className="text-sm text-slate-400 text-right">{label}{tip&&<span className="tip inline-flex ml-1 w-4 h-4 rounded-full bg-white/10 items-center justify-center text-xs cursor-help" title={tip}>?</span>}</span></div>
+  <div className="text-2xl font-extrabold mt-2">{shown}</div><div className="text-xs text-slate-400 mt-1">{note}</div></div>}
 
 function ChartView({rows,st,onOpen,dark}){
  const key=st.per==='h12'?'h12':'w1', mL=st.met==='views'?'Views':'ER (%)';
@@ -92,7 +92,7 @@ function ChartView({rows,st,onOpen,dark}){
  const tick=v=>st.met==='views'?fmt(v):v+"%";
  const tipFmt=v=>st.met==='views'?[fmt(v)+" views"]:[v+"% ER"];
  const axisColor=dark?'#94a3b8':'#64748b', grid=dark?'#334155':'#e2e8f0';
- if(st.type==='table')return <div className="overflow-auto scroll"><table className="w-full text-[11px] whitespace-nowrap">
+ if(st.type==='table')return <div className="overflow-auto scroll"><table className="w-full text-sm whitespace-nowrap">
   <thead><tr className="text-slate-400 text-left border-b border-white/10">{[['Konten'],['Platform'],['Tanggal'],['Views 12 jam'],['ER 12 jam'],['Views 1 minggu'],['ER 1 minggu']].map((h,i)=><th key={i} className="py-2 px-2">{h[0]}</th>)}</tr></thead>
   <tbody>{rows.map(p=><tr key={p.id} onClick={()=>onOpen(p.id)} className="border-b border-white/5 hover:bg-white/5 cursor-pointer">
    <td className="py-2 px-2 flex items-center gap-2"><img src={thumbOf(p)} className="w-7 h-7 rounded"/>{esc(short(p.caption))}</td>
@@ -104,9 +104,9 @@ function ChartView({rows,st,onOpen,dark}){
  const lab=rows.map(p=>st.view==='timeline'?dt(p.postedAt):short(p.caption));
  const data=rows.map((p,i)=>{const o={name:lab[i]};ds.forEach(d=>{const e=er(p.metrics[d.key]);o[d.name]=st.met==='views'?(p.metrics[d.key].views??null):(e==null?null:+e.toFixed(2))});return o});
  const hz=st.type==='hbar',ShowLabel=rows.length<=10&&st.type!=='line';
- const common=<><CartesianGrid strokeDasharray="3 3" stroke={grid}/><XAxis dataKey="name" tick={{fontSize:9,fill:axisColor}} type={hz?'number':'category'}/><YAxis dataKey="name" tick={{fontSize:9,fill:axisColor}} type={hz?'category':'number'}/><Tooltip contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:11}} formatter={tipFmt}/><Legend wrapperStyle={{fontSize:11}}/></>;
+ const common=<><CartesianGrid strokeDasharray="3 3" stroke={grid}/><XAxis dataKey="name" tick={{fontSize:11,fill:axisColor}} type={hz?'number':'category'}/><YAxis dataKey="name" tick={{fontSize:11,fill:axisColor}} type={hz?'category':'number'}/><Tooltip contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:11}} formatter={tipFmt}/><Legend wrapperStyle={{fontSize:11}}/></>;
  const bars=ds.map(d=><Bar key={d.name} dataKey={d.name} fill={d.color} radius={hz?[0,6,6,0]:[6,6,0,0]} maxBarThickness={26} onClick={()=>onOpen(rows[0]&&rows[0].id)}>
-   {ShowLabel&&<LabelList dataKey={d.name} position={hz?'right':'top'} formatter={v=>st.met==='views'?fmt(v):pct(v)} style={{fontSize:9,fill:axisColor}}/>}</Bar>);
+   {ShowLabel&&<LabelList dataKey={d.name} position={hz?'right':'top'} formatter={v=>st.met==='views'?fmt(v):pct(v)} style={{fontSize:11,fill:axisColor}}/>}</Bar>);
  return <div className="h-72 w-full"><ResponsiveContainer width="100%" height="100%">
   {st.type==='line'?<LineChart data={data} onClick={e=>{if(e&&e.activePayload&&e.activePayload.length)onOpen(rows[e.activePayload[0].payload.name])}}>{common}{ds.map(d=><Line key={d.name} type="monotone" dataKey={d.name} stroke={d.color} strokeWidth={2.5} dot={{r:3}} connectNulls/>)}</LineChart>
   :<BarChart data={data} layout={hz?'vertical':'horizontal'} onClick={e=>{if(e&&e.activePayload&&e.activePayload.length){const nm=e.activePayload[0].payload.name;const idx=lab.indexOf(nm);if(idx>=0)onOpen(rows[idx].id)}}}>{common}{bars}</BarChart>}
@@ -196,11 +196,11 @@ function App(){
     <header className="flex flex-wrap items-center justify-between gap-3 mb-4 fadeUp">
      <div className="flex items-center gap-3"><button className="md:hidden text-xl" onClick={()=>setMobileNav(!mobileNav)}>☰</button>
       <div><h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-100">{nav.find(n=>n[0]===page)[2]}</h1>
-       <p className="text-[11px] text-slate-400">Halo, {ACCOUNT}! 👋 · Yuk intip performa konten TikTok & Instagram kamu ✨</p></div></div>
-     <div className="text-right"><div className="text-[10px] text-slate-400">{session?session.user.email:'Mode lihat (publik)'}</div>
-      <div className="text-[10px] text-slate-500">Data tersimpan online · Supabase</div></div>
+       <p className="text-sm text-slate-400">Halo, {ACCOUNT}! 👋 · Yuk intip performa konten TikTok & Instagram kamu ✨</p></div></div>
+     <div className="text-right"><div className="text-xs text-slate-400">{session?session.user.email:'Mode lihat (publik)'}</div>
+      <div className="text-xs text-slate-500">Data tersimpan online · Supabase</div></div>
     </header>
-    {mobileNav&&<div className="md:hidden mb-3 grid grid-cols-4 gap-2 pop">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} className={'text-[10px] py-2 rounded-xl glass border border-white/10 '+(page===id?'text-blue-400':'text-slate-200')}>{ic}<br/>{label}</button>)}</div>}
+    {mobileNav&&<div className="md:hidden mb-3 grid grid-cols-4 gap-2 pop">{nav.map(([id,ic,label])=><button key={id} onClick={()=>go(id)} className={'text-xs py-2 rounded-xl glass border border-white/10 '+(page===id?'text-blue-400':'text-slate-200')}>{ic}<br/>{label}</button>)}</div>}
 
     {(page==='dash'||page==='timeline')&&<>
      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
@@ -222,10 +222,10 @@ function App(){
       <div className="flex flex-wrap items-center gap-2 mb-3">
        <button onClick={()=>setDrawer(true)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white card">Pilih konten ({selRows.length} dipilih)</button>
        <Seg value={st.type} onChange={v=>set('type',v)} options={[['bar','Batang'],['line','Garis'],['hbar','Batang horizontal'],['table','Tabel']]}/>
-       <span className="ml-auto text-[11px] text-slate-400">Jenis diagram</span>
+       <span className="ml-auto text-sm text-slate-400">Jenis diagram</span>
       </div>
       <div className="flex items-center justify-between mb-2"><p className="text-xs font-bold text-slate-200">{(st.view==='timeline'?'Timeline · ':'Perbandingan · ')+(st.met==='views'?'Views':'Engagement Rate (%)')+' · '+({h12:'12 jam',w1:'1 minggu',both:'12 jam vs 1 minggu'})[st.per]}</p></div>
-      <p className="text-[10px] text-slate-400 mb-2">{st.view==='timeline'?'Konten diurutkan berdasarkan tanggal upload. Klik titik/batang untuk detail.':'Klik batang/baris untuk melihat detail konten.'}</p>
+      <p className="text-xs text-slate-400 mb-2">{st.view==='timeline'?'Konten diurutkan berdasarkan tanggal upload. Klik titik/batang untuk detail.':'Klik batang/baris untuk melihat detail konten.'}</p>
       {loading?<div className="h-64 flex items-center justify-center text-slate-400 text-sm">⏳ Memuat data…</div>
        :chartRows.length===0?<div className="h-40 flex items-center justify-center text-slate-400 text-sm">Belum ada konten dipilih. Klik tombol "Pilih konten" di atas.</div>
        :<ChartView rows={chartRows} st={st} onOpen={openD} dark={dark}/>}
@@ -234,8 +234,8 @@ function App(){
 
     {page==='cms'&&<div className="glass border border-white/10 rounded-2xl p-4 card fadeUp">
      <h2 className="text-base font-bold text-slate-100 mb-1">Kelola Konten 🗂️</h2>
-     <p className="text-[11px] text-slate-400 mb-4">Tambah, ubah, atau hapus data postingan. Perubahan langsung muncul di Dashboard.</p>
-     {!session?<div className="text-center py-12"><div className="text-4xl mb-3">🔒</div><p className="text-sm font-semibold text-slate-200">Masuk dulu untuk mengelola konten</p><p className="text-[11px] text-slate-400 mt-1 mb-4">Dashboard bisa dilihat semua orang. Untuk mengubah data, masuk dengan akun tim.</p><button onClick={()=>setShowLogin(true)} className="px-4 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-bold card">🔑 Masuk</button></div>
+     <p className="text-sm text-slate-400 mb-4">Tambah, ubah, atau hapus data postingan. Perubahan langsung muncul di Dashboard.</p>
+     {!session?<div className="text-center py-12"><div className="text-4xl mb-3">🔒</div><p className="text-sm font-semibold text-slate-200">Masuk dulu untuk mengelola konten</p><p className="text-sm text-slate-400 mt-1 mb-4">Dashboard bisa dilihat semua orang. Untuk mengubah data, masuk dengan akun tim.</p><button onClick={()=>setShowLogin(true)} className="px-4 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-bold card">🔑 Masuk</button></div>
      :<>
       <div className="flex flex-wrap gap-2 mb-4 items-center">
        <input value={cmsQ} onChange={e=>setCmsQ(e.target.value)} placeholder="Cari caption…" className="rounded-full px-3 py-1.5 text-xs glass border border-white/10 bg-slate-900 text-slate-100 w-48"/>
@@ -251,18 +251,18 @@ function App(){
        <input ref={fileJson} type="file" accept=".json,application/json" hidden onChange={async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.posts;if(!Array.isArray(arr)||!arr.every(p=>p&&p.id&&p.platform&&p.metrics&&p.metrics.h12&&p.metrics.w1))throw 0;if(!confirm(`Tambahkan ${arr.length} konten?`))return;const {error}=await SB.from('posts').insert(arr.map(p=>toRow(p)));if(error)return toast('⚠️ '+error.message);await load();toast(`⬆ ${arr.length} konten di-import`)}catch(_){alert('File tidak valid. Gunakan Export JSON dari dashboard ini.')}}}/>
       </div>
       {(()=>{const a=P.filter(p=>(cmsPlat==='all'||p.platform===cmsPlat)&&p.caption.toLowerCase().includes(cmsQ.toLowerCase())).sort((x,y)=>new Date(y.postedAt)-new Date(x.postedAt));
-       return a.length?<div className="overflow-auto scroll"><table className="w-full text-[11px] whitespace-nowrap"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-2 px-2">Konten</th><th className="py-2 px-2">Platform</th><th className="py-2 px-2">Tanggal</th><th className="py-2 px-2">Views 1 minggu</th><th className="py-2 px-2">ER 1 minggu</th><th className="py-2 px-2">Aksi</th></tr></thead><tbody>
+       return a.length?<div className="overflow-auto scroll"><table className="w-full text-sm whitespace-nowrap"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-2 px-2">Konten</th><th className="py-2 px-2">Platform</th><th className="py-2 px-2">Tanggal</th><th className="py-2 px-2">Views 1 minggu</th><th className="py-2 px-2">ER 1 minggu</th><th className="py-2 px-2">Aksi</th></tr></thead><tbody>
         {a.map(p=><tr key={p.id} className="border-b border-white/5"><td className="py-2 px-2 flex items-center gap-2"><img src={thumbOf(p)} className="w-8 h-8 rounded"/><span className="max-w-[260px] truncate">{esc(p.caption)}</span></td><td className="py-2 px-2">{pname(p.platform)}</td><td className="py-2 px-2">{dt(p.postedAt)}</td><td className="py-2 px-2">{p.metrics.w1.views==null?'Belum 7 hari':fmt(p.metrics.w1.views)}</td><td className="py-2 px-2">{p.metrics.w1.views==null?'—':pct(er(p.metrics.w1))}</td><td className="py-2 px-2"><button onClick={()=>setFormId(p.id)} className="px-2 py-1 rounded bg-white/10 text-slate-200">✎ Edit</button> <button onClick={()=>setConfirmDel(p.id)} className="px-2 py-1 rounded bg-rose-500/20 text-rose-300">🗑 Hapus</button></td></tr>)}
        </tbody></table></div>:<div className="text-center py-10 text-slate-400 text-sm">Belum ada konten. Klik "Tambah Konten" untuk mulai.</div>})()}
      </>}
     </div>}
 
     {page==='set'&&<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-     <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Penyimpanan data</p><p className="text-[11px] text-slate-400 leading-relaxed">Data tersimpan online (Supabase) dan sama untuk semua orang di kantor. Gunakan Export JSON di Kelola Konten untuk backup.</p><p className="text-[10px] text-slate-500 mt-2">Koneksi akun · Supabase Auth</p></div>
+     <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Penyimpanan data</p><p className="text-sm text-slate-400 leading-relaxed">Data tersimpan online (Supabase) dan sama untuk semua orang di kantor. Gunakan Export JSON di Kelola Konten untuk backup.</p><p className="text-xs text-slate-500 mt-2">Koneksi akun · Supabase Auth</p></div>
      <div className="glass border border-white/10 rounded-2xl p-4 card grad-border"><p className="text-xs font-bold text-slate-100 mb-2">Tampilan</p><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Mode gelap</span><button onClick={()=>setDark(!dark)} className={'w-11 h-6 rounded-full '+(dark?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(dark?'translate-x-5':'translate-x-0.5')}/></button></div><div className="flex items-center justify-between py-2"><span className="text-xs text-slate-400">Sidebar ringkas</span><button onClick={()=>setMini(!mini)} className={'w-11 h-6 rounded-full '+(mini?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(mini?'translate-x-5':'translate-x-0.5')}/></button></div></div>
-     <div className="md:col-span-2 glass border border-white/10 rounded-2xl p-4 card"><p className="text-xs font-bold text-slate-100 mb-2">Tentang</p><p className="text-[11px] text-slate-400">Dashboard performa konten untuk {ACCOUNT} / inkbest creative. Versi 2.0 · React + Recharts + Tailwind + Supabase · deploy via Vercel.</p></div>
+     <div className="md:col-span-2 glass border border-white/10 rounded-2xl p-4 card"><p className="text-xs font-bold text-slate-100 mb-2">Tentang</p><p className="text-sm text-slate-400">Dashboard performa konten untuk {ACCOUNT} / inkbest creative. Versi 2.0 · React + Recharts + Tailwind + Supabase · deploy via Vercel.</p></div>
     </div>}
-    <footer className="mt-6 text-center text-[10px] text-slate-500 pb-2">inkbest creative · performa konten</footer>
+    <footer className="mt-6 text-center text-xs text-slate-500 pb-2">inkbest creative · performa konten</footer>
    </main>
   </div>
 
@@ -271,22 +271,22 @@ function App(){
    <aside className="w-full sm:w-96 glass border-l border-white/15 bg-slate-950/95 h-full overflow-y-auto scroll p-4 pop">
     <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-bold text-slate-100">Pilih konten untuk dibandingkan</h3><button onClick={()=>setDrawer(false)} className="text-slate-400">✕</button></div>
     <div className="flex gap-2 mb-3"><button onClick={()=>setP(ps=>{setSt(s=>({...s,sel:new Set(ps.map(p=>p.id))}));return ps})} className="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs">Pilih semua</button><button onClick={()=>setSt(s=>({...s,sel:new Set()}))} className="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs">Kosongkan</button></div>
-    <div className="space-y-2">{filtered.map(p=><label key={p.id} className="flex items-start gap-2 p-2 rounded-xl border border-white/10 bg-white/5 cursor-pointer card"><input type="checkbox" checked={st.sel.has(p.id)} onChange={()=>toggleSel(p.id)} className="mt-1 accent-blue-500"/><img src={thumbOf(p)} className="w-9 h-9 rounded"/><div className="min-w-0 flex-1"><b className="text-[11px] text-slate-200 line-clamp-2">{esc(p.caption)}</b><small className="text-[10px] text-slate-400">{pname(p.platform)} · {dt(p.postedAt)}</small></div><button onClick={e=>{e.preventDefault();setDetail(p.id)}} className="text-[10px] px-2 py-1 rounded bg-white/10 text-slate-200">Detail</button></label>)}</div>
+    <div className="space-y-2">{filtered.map(p=><label key={p.id} className="flex items-start gap-2 p-2 rounded-xl border border-white/10 bg-white/5 cursor-pointer card"><input type="checkbox" checked={st.sel.has(p.id)} onChange={()=>toggleSel(p.id)} className="mt-1 accent-blue-500"/><img src={thumbOf(p)} className="w-9 h-9 rounded"/><div className="min-w-0 flex-1"><b className="text-sm text-slate-200 line-clamp-2">{esc(p.caption)}</b><small className="text-xs text-slate-400">{pname(p.platform)} · {dt(p.postedAt)}</small></div><button onClick={e=>{e.preventDefault();setDetail(p.id)}} className="text-xs px-2 py-1 rounded bg-white/10 text-slate-200">Detail</button></label>)}</div>
    </aside></div>}
 
   {detail&&(()=>{const p=P.find(x=>x.id===detail);if(!p)return null;const a=p.metrics.h12,b=p.metrics.w1;
    const row=(l,k)=><tr className="border-b border-white/5"><td className="py-1.5 text-slate-400">{l}</td><td className="py-1.5 text-right">{fmt(a[k])}</td><td className="py-1.5 text-right">{fmt(b[k])}</td></tr>;
    return <Modal onClose={closeD}><button onClick={closeD} className="float-right text-slate-400">✕</button>
-    <span className="inline-block px-2 py-1 rounded-full text-[10px] bg-teal-500/20 text-teal-300">{pname(p.platform)} · {p.type}</span>
+    <span className="inline-block px-2 py-1 rounded-full text-xs bg-teal-500/20 text-teal-300">{pname(p.platform)} · {p.type}</span>
     <img src={thumbOf(p)} className="w-full h-44 object-cover rounded-xl mt-3"/>
     <h2 className="text-base font-bold mt-3 text-slate-100">{esc(p.caption)}</h2>
     {p.url&&<a href={p.url} target="_blank" rel="noopener" className="text-xs text-blue-400 font-semibold">Buka postingan ↗</a>}
-    <p className="text-[11px] text-slate-400 mt-1">Diunggah {dtFull(p.postedAt)}</p>
+    <p className="text-sm text-slate-400 mt-1">Diunggah {dtFull(p.postedAt)}</p>
     <div className="grid grid-cols-2 gap-2 mt-4">
-     <div className="rounded-xl bg-white/5 p-3"><p className="text-[10px] text-slate-400">Views 1 minggu</p><p className="text-lg font-bold text-slate-100">{b.views==null?'Belum 7 hari ⏳':fmt(b.views)}</p><p className="text-[10px] text-slate-400">{fmt(a.views)} di 12 jam pertama</p></div>
-     <div className="rounded-xl bg-white/5 p-3"><p className="text-[10px] text-slate-400">ER 1 minggu</p><p className="text-lg font-bold text-slate-100">{b.views==null?'—':pct(er(b))}</p><p className="text-[10px] text-slate-400">{pct(er(a))} di 12 jam pertama</p></div>
+     <div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-400">Views 1 minggu</p><p className="text-lg font-bold text-slate-100">{b.views==null?'Belum 7 hari ⏳':fmt(b.views)}</p><p className="text-xs text-slate-400">{fmt(a.views)} di 12 jam pertama</p></div>
+     <div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-400">ER 1 minggu</p><p className="text-lg font-bold text-slate-100">{b.views==null?'—':pct(er(b))}</p><p className="text-xs text-slate-400">{pct(er(a))} di 12 jam pertama</p></div>
     </div>
-    <table className="w-full text-[11px] mt-4"><thead><tr className="text-slate-400 border-b border-white/10"><th className="py-1 text-left">Detail</th><th className="py-1 text-right">12 jam</th><th className="py-1 text-right">1 minggu</th></tr></thead><tbody>
+    <table className="w-full text-sm mt-4"><thead><tr className="text-slate-400 border-b border-white/10"><th className="py-1 text-left">Detail</th><th className="py-1 text-right">12 jam</th><th className="py-1 text-right">1 minggu</th></tr></thead><tbody>
      {row('Views','views')}{row('Like','likes')}{row('Komentar','comments')}{row('Share','shares')}{row('Save','saves')}{row('Followers baru','followersGained')}
      <tr><td className="py-1.5 font-bold">Engagement rate</td><td className="py-1.5 text-right font-bold">{pct(er(a))}</td><td className="py-1.5 text-right font-bold">{pct(er(b))}</td></tr>
     </tbody></table>
@@ -294,15 +294,15 @@ function App(){
    </Modal>})()}
 
   {formId!==undefined&&(()=>{const p=formId?P.find(x=>x.id===formId):null;return <FormModal p={p} onClose={()=>setFormId(undefined)} SB={SB} onSaved={async m=>{await load();setFormId(undefined);toast(m)}}/>})()}
-  {showLogin&&<Modal onClose={()=>setShowLogin(false)}><h2 className="text-base font-bold text-slate-100 mb-1">🔑 Masuk</h2><p className="text-[11px] text-slate-400 mb-3">Khusus tim yang mengelola konten.</p><form onSubmit={doLogin} className="space-y-3">
+  {showLogin&&<Modal onClose={()=>setShowLogin(false)}><h2 className="text-base font-bold text-slate-100 mb-1">🔑 Masuk</h2><p className="text-sm text-slate-400 mb-3">Khusus tim yang mengelola konten.</p><form onSubmit={doLogin} className="space-y-3">
    <label className="block text-xs text-slate-300">Email<input name="email" type="email" placeholder="nama@kantor.com" className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
    <label className="block text-xs text-slate-300">Password<input name="password" type="password" className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
    <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={()=>setShowLogin(false)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Masuk</button></div>
   </form></Modal>}
   {confirmDel&&<Modal onClose={()=>setConfirmDel(null)}><h2 className="text-base font-bold text-slate-100 mb-2">🗑 Hapus konten?</h2><p className="text-xs text-slate-400 mb-4">Data yang dihapus tidak bisa dikembalikan kecuali dari file Export.</p><div className="flex justify-end gap-2"><button onClick={()=>setConfirmDel(null)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button onClick={()=>delPost(confirmDel)} className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold">Hapus</button></div></Modal>}
   {csvPrev&&(()=>{const ok=csvPrev.items.filter(i=>!i.errs.length),nNew=ok.filter(i=>!i.match).length,nUp=ok.length-nNew;
-   return <Modal onClose={()=>setCsvPrev(null)} wide><h2 className="text-base font-bold text-slate-100 mb-1">⬆ Pratinjau import CSV</h2><p className="text-[11px] text-slate-400 mb-3">{csvPrev.name} · {csvPrev.items.length} baris · <b className="text-emerald-400">{nNew} baru</b> · <b className="text-blue-400">{nUp} diperbarui</b> · <b className="text-rose-400">{csvPrev.items.length-ok.length} error</b></p>
-    <div className="max-h-72 overflow-auto scroll"><table className="w-full text-[11px]"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-1">Baris</th><th>Status</th><th>Caption</th><th>Views 12j</th><th>Views 7h</th></tr></thead><tbody>{csvPrev.items.map(i=><tr key={i.line} className="border-b border-white/5"><td className="py-1">{i.line}</td><td className={i.errs.length?'text-rose-400':i.match?'text-blue-400':'text-emerald-400'}>{i.errs.length?'⚠️ '+esc(i.errs.join('; ')):i.match?'↻ Update':'＋ Baru'}</td><td className="max-w-[240px] truncate">{esc(i.cap)}</td><td>{fmt(i.row.h12_views)}</td><td>{fmt(i.row.w1_views)}</td></tr>)}</tbody></table></div>
+   return <Modal onClose={()=>setCsvPrev(null)} wide><h2 className="text-base font-bold text-slate-100 mb-1">⬆ Pratinjau import CSV</h2><p className="text-sm text-slate-400 mb-3">{csvPrev.name} · {csvPrev.items.length} baris · <b className="text-emerald-400">{nNew} baru</b> · <b className="text-blue-400">{nUp} diperbarui</b> · <b className="text-rose-400">{csvPrev.items.length-ok.length} error</b></p>
+    <div className="max-h-72 overflow-auto scroll"><table className="w-full text-sm"><thead><tr className="text-slate-400 text-left border-b border-white/10"><th className="py-1">Baris</th><th>Status</th><th>Caption</th><th>Views 12j</th><th>Views 7h</th></tr></thead><tbody>{csvPrev.items.map(i=><tr key={i.line} className="border-b border-white/5"><td className="py-1">{i.line}</td><td className={i.errs.length?'text-rose-400':i.match?'text-blue-400':'text-emerald-400'}>{i.errs.length?'⚠️ '+esc(i.errs.join('; ')):i.match?'↻ Update':'＋ Baru'}</td><td className="max-w-[240px] truncate">{esc(i.cap)}</td><td>{fmt(i.row.h12_views)}</td><td>{fmt(i.row.w1_views)}</td></tr>)}</tbody></table></div>
     <div className="flex justify-end gap-2 mt-4"><button onClick={()=>setCsvPrev(null)} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={!ok.length} onClick={async()=>{const ins=ok.filter(i=>!i.match).map(i=>i.row);if(ins.length){const{error}=await SB.from('posts').insert(ins);if(error)return toast('⚠️ '+error.message)}for(const i of ok.filter(i=>i.match)){const{error}=await SB.from('posts').update(i.row).eq('id',i.match.id);if(error)return toast('⚠️ '+error.message)}await load();setCsvPrev(null);toast(`✅ ${nNew} baru, ${nUp} diperbarui`)}} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-40">Simpan {ok.length} baris</button></div>
    </Modal>})()}
  </div>
@@ -320,7 +320,7 @@ function FormModal({p,onClose,SB,onSaved}){
   MF.forEach(([k])=>{const col={views:'views',likes:'likes',comments:'comments',shares:'shares',saves:'saves',followersGained:'followers_gained'}[k];row['h12_'+col]=f.h12[k]===''?null:Number(f.h12[k]);row['w1_'+col]=f.w1[k]===''?null:Number(f.w1[k])});
   const {error}=p?await SB.from('posts').update(row).eq('id',p.id):await SB.from('posts').insert(row);setBusy(false);if(error)return setErr(error.message);onSaved(p?'✎ Perubahan disimpan':'＋ Konten ditambahkan')};
  const metricRow=(mk,l)=><React.Fragment key={mk}>
-  <span className="text-[11px] text-slate-400 py-1">{l}</span>
+  <span className="text-sm text-slate-400 py-1">{l}</span>
   <input type="number" min="0" value={f.h12[mk]} onChange={e=>setF(x=>({...x,h12:{...x.h12,[mk]:e.target.value}}))} placeholder="—" className="rounded-lg px-2 py-1 bg-white/10 border border-white/15 text-slate-100 text-xs"/>
   <input type="number" min="0" value={f.w1[mk]} onChange={e=>setF(x=>({...x,w1:{...x.w1,[mk]:e.target.value}}))} placeholder="—" className="rounded-lg px-2 py-1 bg-white/10 border border-white/15 text-slate-100 text-xs"/>
  </React.Fragment>;
@@ -331,7 +331,7 @@ function FormModal({p,onClose,SB,onSaved}){
    <label className="col-span-2 text-xs text-slate-300">Caption<textarea rows="2" value={f.caption} onChange={e=>setF({...f,caption:e.target.value})} className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100 text-xs"/></label>
    <label className="text-xs text-slate-300">Tanggal & jam upload<input type="datetime-local" value={f.postedAt} onChange={e=>setF({...f,postedAt:e.target.value})} className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
    <label className="text-xs text-slate-300">Link postingan (opsional)<input type="url" value={f.url} onChange={e=>setF({...f,url:e.target.value})} placeholder="https://..." className="mt-1 w-full rounded-xl px-3 py-2 bg-white/10 border border-white/15 text-slate-100"/></label>
-   <div className="col-span-2"><p className="text-xs font-semibold text-slate-300 mb-2">Metrik</p><div className="grid grid-cols-3 gap-2"><span/><span className="text-[11px] text-slate-400">12 jam</span><span className="text-[11px] text-slate-400">1 minggu</span>{MF.map(([mk,l])=>metricRow(mk,l))}</div></div>
+   <div className="col-span-2"><p className="text-xs font-semibold text-slate-300 mb-2">Metrik</p><div className="grid grid-cols-3 gap-2"><span/><span className="text-sm text-slate-400">12 jam</span><span className="text-sm text-slate-400">1 minggu</span>{MF.map(([mk,l])=>metricRow(mk,l))}</div></div>
    <div className="col-span-2 flex gap-6 text-xs"><span className="text-slate-400">ER 12 jam (otomatis): <b className="text-slate-100">{pct(er12)}</b></span><span className="text-slate-400">ER 1 minggu: <b className="text-slate-100">{er1w}</b></span></div>
    {err&&<p className="col-span-2 text-xs text-rose-400">{err}</p>}
    <div className="col-span-2 flex justify-end gap-2 pt-2"><button type="button" onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-xs">Batal</button><button disabled={busy} type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold disabled:opacity-50">{busy?'Menyimpan…':p?'Simpan perubahan':'Simpan konten'}</button></div>
