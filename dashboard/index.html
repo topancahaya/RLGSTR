@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Performa Konten — inkbest creative</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } = Recharts;
+
+const DATA = [
+  { id:1, title:"Bulan dibelah, Boomer Quraisy : \"Pasti genjutsu\"", platform:"TikTok", date:"2026-10-11", views12h:12000, views1w:445000, er:12.4 },
+  { id:2, title:"Bulan dibelah, Boomer Quraisy : \"Pasti genjutsu\"", platform:"Instagram", date:"2026-10-11", views12h:8000, views1w:120000, er:9.1 },
+  { id:3, title:"Dajjal cuma dapet trial. Banyak yang ngira dia itu final boss abadi.", platform:"TikTok", date:"2026-11-08", views12h:45000, views1w:310000, er:15.2 },
+  { id:4, title:"Dinukil dalam sebagian kisah israiliyyat...", platform:"TikTok", date:"2026-09-27", views12h:6000, views1w:95000, er:7.3 },
+  { id:5, title:"Musa AS magang ke Khidir AS. Ekspektasi: dapet ilmu daging.", platform:"Instagram", date:"2026-11-01", views12h:22000, views1w:180000, er:11.8 },
+  { id:6, title:"Dinukil dalam sebagian kisah israiliyyat...", platform:"Instagram", date:"2026-09-27", views12h:5000, views1w:72000, er:6.5 },
+  { id:7, title:"Dajjal cuma dapet trial...", platform:"Instagram", date:"2026-11-08", views12h:30000, views1w:210000, er:13.0 },
+  { id:8, title:"Udah liat laut kebelah depan mata...", platform:"TikTok", date:"2026-10-04", views12h:40000, views1w:445000, er:20.6 },
+  { id:9, title:"Musa AS magang ke Khidir AS...", platform:"TikTok", date:"2026-11-01", views12h:18000, views1w:150000, er:10.2 },
+  { id:10, title:"Udah liat laut kebelah depan mata...", platform:"Instagram", date:"2026-10-04", views12h:25000, views1w:190000, er:14.5 },
+  { id:11, title:"Tukang prank kesayangan Nabi...", platform:"Instagram", date:"2026-10-18", views12h:35000, views1w:260000, er:16.1 },
+  { id:12, title:"Tukang prank kesayangan Nabi...", platform:"TikTok", date:"2026-10-18", views12h:28000, views1w:230000, er:12.9 },
+  { id:13, title:"Turut prihatin... asap karhutla", platform:"Instagram", date:"2026-10-25", views12h:9000, views1w:60000, er:5.4 },
+  { id:14, title:"Your next opponent is YOU", platform:"TikTok", date:"2026-09-18", views12h:15000, views1w:110000, er:8.7 },
+  { id:15, title:"Mindfulness dalam keadaan chaos...", platform:"TikTok", date:"2026-09-18", views12h:13000, views1w:98000, er:7.9 },
+  { id:16, title:"Mindfulness dalam keadaan chaos...", platform:"Instagram", date:"2026-09-20", views12h:11000, views1w:85000, er:6.8 },
+  { id:17, title:"Turut prihatin... asap karhutla", platform:"TikTok", date:"2026-10-25", views12h:10000, views1w:70000, er:5.9 },
+  { id:18, title:"Pas Iblis nyob? Gaslighting...", platform:"Instagram", date:"2026-11-15", views12h:50000, views1w:380000, er:17.3 },
+  { id:19, title:"Hikmah itu bisa datang dari mana aja...", platform:"TikTok", date:"2026-11-15", views12h:42000, views1w:330000, er:15.8 },
+];
+
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1).replace('.0','')+' jt'; if(n>=1e3) return (n/1e3).toFixed(1).replace('.0','')+' rb'; return n.toLocaleString('id-ID'); }
+
+function App(){
+  const [platform, setPlatform] = useState("Semua");
+  const [period, setPeriod] = useState("1 minggu");
+  const [metric, setMetric] = useState("Views");
+  const [chartType, setChartType] = useState("Batang");
+  const [selected, setSelected] = useState(new Set(DATA.map(d=>d.id)));
+  const [menuOpen, setMenuOpen] = useState(true);
+
+  const filtered = useMemo(()=> DATA.filter(d=> platform==="Semua" || d.platform===platform), [platform]);
+  const selData = useMemo(()=> filtered.filter(d=>selected.has(d.id)), [filtered, selected]);
+  const totalViews = useMemo(()=> selData.reduce((a,d)=> a + (period==="12 jam"?d.views12h:d.views1w),0), [selData,period]);
+  const avgER = useMemo(()=> {
+    const withEr = selData.filter(d=>d.er!=null);
+    if(!withEr.length) return null;
+    return (withEr.reduce((a,d)=>a+d.er,0)/withEr.length).toFixed(1);
+  }, [selData]);
+  const bestViews = useMemo(()=> [...selData].sort((a,b)=>(period==="12 jam"?b.views12h-a.views12h:b.views1w-a.views1w))[0], [selData,period]);
+  const bestER = useMemo(()=> [...selData].sort((a,b)=>b.er-a.er)[0], [selData]);
+
+  const chartData = selData.map(d=>({ name:d.title.slice(0,18)+"…", views: period==="12 jam"?d.views12h:d.views1w, er:d.er, platform:d.platform }));
+
+  const toggle = (id)=> setSelected(s=>{ const n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n; });
+
+  return (
+    <div className="flex h-screen">
+      <aside className={`${menuOpen?'w-60':'w-16'} bg-white border-r border-slate-200 transition-all duration-200 flex flex-col`}>
+        <div className="p-4 flex items-center gap-2 border-b border-slate-200">
+          <span className="text-xl">✦</span>
+          {menuOpen && <span className="font-bold text-slate-800">inkbest</span>}
+        </div>
+        <nav className="flex-1 p-2 space-y-1">
+          {[
+            {icon:"📊",label:"Dashboard"},
+            {icon:"🗓️",label:"Timeline"},
+            {icon:"🗂️",label:"Kelola Konten"},
+            {icon:"⚙️",label:"Pengaturan"},
+          ].map(m=>(
+            <button key={m.label} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-100 text-left">
+              <span>{m.icon}</span>{menuOpen && <span className="text-sm">{m.label}</span>}
+            </button>
+          ))}
+        </nav>
+        <button onClick={()=>setMenuOpen(!menuOpen)} className="p-3 text-slate-500 hover:bg-slate-100 border-t border-slate-200 text-sm">
+          {menuOpen?"⇤ Ciutkan menu":"⇥"}
+        </button>
+      </aside>
+
+      <main className="flex-1 overflow-auto">
+        <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between">
+          <div>
+            <h1 className="text-lg font-semibold">Dashboard Performa Konten</h1>
+            <p className="text-xs text-slate-500">Halo, @religiustrasi! 👋 Yuk intip performa konten TikTok & Instagram kamu ✨</p>
+          </div>
+          <button className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 hover:bg-slate-50">🔑 Keluar</button>
+        </header>
+
+        <div className="p-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Kpi title="Total views" sub={`${selData.length} dari ${DATA.length} konten`} value={fmt(totalViews)} note={period} />
+            <Kpi title="Rata-rata engagement rate" sub={`${selData.filter(d=>d.er!=null).length} konten ada datanya`} value={avgER!=null?avgER+"%":"N/A"} note={period} />
+            <Kpi title="Konten terbaik (views)" sub={bestViews?bestViews.platform:"—"} value={bestViews?fmt(period==="12 jam"?bestViews.views12h:bestViews.views1w)+" views":"—"} note={bestViews?bestViews.title.slice(0,28)+"…":""} />
+            <Kpi title="Interaksi terbaik (ER)" sub={bestER?bestER.platform:"—"} value={bestER?bestER.er+"% ER":"—"} note={bestER?bestER.title.slice(0,28)+"…":""} />
+          </div>
+
+          <section className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <h2 className="font-semibold mr-2">Perbandingan Konten</h2>
+              <TabGroup options={["Perbandingan Konten","Timeline"]} value="Perbandingan Konten" />
+            </div>
+            <div className="flex flex-wrap gap-2 mb-3">
+              <TabGroup options={["Semua","TikTok","Instagram"]} value={platform} onChange={setPlatform} />
+              <TabGroup options={["12 jam","1 minggu"]} value={period} onChange={setPeriod} />
+              <TabGroup options={["Views","Engagement Rate"]} value={metric} onChange={setMetric} />
+              <select className="ml-auto text-sm border border-slate-200 rounded-lg px-2 py-1" defaultValue="Views tertinggi">
+                <option>Views tertinggi</option><option>ER tertinggi</option><option>Terbaru</option>
+              </select>
+            </div>
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="text-xs text-slate-500 self-center">Metrik:</span>
+              <TabGroup options={["Views","Engagement Rate"]} value={metric} onChange={setMetric} />
+              <span className="text-xs text-slate-500 self-center ml-2">Jenis diagram:</span>
+              <TabGroup options={["Batang","Garis","Batang horizontal","Tabel"]} value={chartType} onChange={setChartType} />
+            </div>
+            <button onClick={()=>setSelected(new Set(DATA.map(d=>d.id)))} className="text-xs text-blue-600 hover:underline mb-2">Pilih semua</button>
+            <button onClick={()=>setSelected(new Set())} className="text-xs text-slate-500 hover:underline mb-2 ml-3">Kosongkan</button>
+
+            <div className="h-72 mt-2">
+              {chartType==="Tabel" ? (
+                <div className="overflow-auto h-full scrollbar-thin">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 sticky top-0">
+                      <tr><th className="text-left p-2">Konten</th><th className="p-2">Platform</th><th className="p-2">Views</th><th className="p-2">ER</th></tr>
+                    </thead>
+                    <tbody>
+                      {chartData.map((d,i)=>(
+                        <tr key={i} className="border-t border-slate-100 hover:bg-slate-50">
+                          <td className="p-2 truncate max-w-xs">{d.name}</td>
+                          <td className="p-2 text-center">{d.platform}</td>
+                          <td className="p-2 text-right">{fmt(d.views)}</td>
+                          <td className="p-2 text-right">{d.er}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : chartType==="Garis" ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="name" tick={{fontSize:10}} />
+                    <YAxis tick={{fontSize:10}} />
+                    <Tooltip />
+                    <Line type="monotone" dataKey={metric==="Views"?"views":"er"} stroke="#3b82f6" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} layout={chartType==="Batang horizontal"?"vertical":"horizontal"}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    {chartType==="Batang horizontal"?<><XAxis type="number" tick={{fontSize:10}} /><YAxis dataKey="name" type="category" tick={{fontSize:10}} width={120}/></>:<><XAxis dataKey="name" tick={{fontSize:10}} /><YAxis tick={{fontSize:10}}/></>}
+                    <Tooltip />
+                    <Bar dataKey={metric==="Views"?"views":"er"} fill="#3b82f6" radius={[4,4,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+            {selData.length===0 && <p className="text-center text-slate-400 text-sm mt-4">Pilih konten untuk dibandingkan</p>}
+          </section>
+
+          <section className="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 className="font-semibold mb-3">Daftar Konten ({filtered.length})</h2>
+            <div className="space-y-2 max-h-96 overflow-auto scrollbar-thin">
+              {filtered.map(d=>(
+                <label key={d.id} className="flex items-start gap-3 p-3 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" checked={selected.has(d.id)} onChange={()=>toggle(d.id)} className="mt-1" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">{d.platform==="TikTok"?"♪ TikTok":"◎ Instagram"}</span>
+                      <span className="text-xs text-slate-400">{d.date}</span>
+                    </div>
+                    <p className="text-sm mt-1 truncate">{d.title}</p>
+                  </div>
+                  <button className="text-xs text-blue-600 hover:underline shrink-0">Detail</button>
+                </label>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Kpi({title,sub,value,note}){
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-4">
+      <p className="text-xs text-slate-500">{title}</p>
+      <p className="text-2xl font-bold mt-1">{value}</p>
+      <p className="text-xs text-slate-400 mt-1">{sub}</p>
+      <p className="text-xs text-slate-400 truncate">{note}</p>
+    </div>
+  );
+}
+
+function TabGroup({options,value,onChange}){
+  return (
+    <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+      {options.map(o=>(
+        <button key={o} onClick={()=>onChange&&onChange(o)}
+          className={`px-3 py-1 text-xs ${value===o?'bg-blue-600 text-white':'bg-white text-slate-600 hover:bg-slate-50'}`}>{o}</button>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
