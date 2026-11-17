@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Performa Konten — inkbest creative</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } = Recharts;
+const DATA = [
+  { id:1, title:"Bulan dibelah, Boomer Quraisy", platform:"TikTok", views12h:12000, views1w:445000, er:12.4 },
+  { id:2, title:"Dajjal cuma dapet trial", platform:"TikTok", views12h:45000, views1w:310000, er:15.2 },
+  { id:3, title:"Udah liat laut kebelah", platform:"TikTok", views12h:40000, views1w:445000, er:20.6 },
+  { id:4, title:"Musa AS magang ke Khidir", platform:"Instagram", views12h:22000, views1w:180000, er:11.8 },
+  { id:5, title:"Tukang prank kesayangan Nabi", platform:"Instagram", views12h:35000, views1w:260000, er:16.1 },
+];
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1).replace('.0','')+' jt'; if(n>=1e3) return (n/1e3).toFixed(1).replace('.0','')+' rb'; return n.toLocaleString('id-ID'); }
+function App(){
+  const [platform,setPlatform]=useState("Semua");
+  const [period,setPeriod]=useState("1 minggu");
+  const filtered = DATA.filter(d=>platform==="Semua"||d.platform===platform);
+  const total = filtered.reduce((a,d)=>a+(period==="12 jam"?d.views12h:d.views1w),0);
+  const avg = (filtered.reduce((a,d)=>a+d.er,0)/filtered.length).toFixed(1);
+  const chartData = filtered.map(d=>({name:d.title.slice(0,16), views: period==="12 jam"?d.views12h:d.views1w, er:d.er}));
+  return (
+    <div className="min-h-screen bg-slate-50 p-6">
+      <h1 className="text-2xl font-bold mb-4">Dashboard Performa Konten</h1>
+      <div className="flex gap-2 mb-4">
+        {["Semua","TikTok","Instagram"].map(p=><button key={p} onClick={()=>setPlatform(p)} className={`px-3 py-1 rounded ${platform===p?'bg-blue-600 text-white':'bg-white border'}`}>{p}</button>)}
+        {["12 jam","1 minggu"].map(p=><button key={p} onClick={()=>setPeriod(p)} className={`px-3 py-1 rounded ${period===p?'bg-blue-600 text-white':'bg-white border'}`}>{p}</button>)}
+      </div>
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="bg-white p-4 rounded-xl border"><p className="text-xs text-slate-500">Total views</p><p className="text-2xl font-bold">{fmt(total)}</p></div>
+        <div className="bg-white p-4 rounded-xl border"><p className="text-xs text-slate-500">Rata-rata ER</p><p className="text-2xl font-bold">{avg}%</p></div>
+      </div>
+      <div className="bg-white p-4 rounded-xl border h-80">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chartData}>
+            <XAxis dataKey="name" tick={{fontSize:10}} />
+            <YAxis tick={{fontSize:10}} />
+            <Tooltip />
+            <Bar dataKey="views" fill="#3b82f6" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
