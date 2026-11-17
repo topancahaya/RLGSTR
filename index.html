@@ -5,198 +5,369 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dashboard Performa Konten — inkbest creative</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config = { darkMode: "class" };</script>
+<script>tailwind.config = { darkMode: 'class' };</script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
 <style>
-  body { font-family: 'Inter', system-ui, sans-serif; transition: background-color .4s, color .4s; }
-  .glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .card { transition: transform .3s ease, box-shadow .3s ease; }
-  .card:hover { transform: translateY(-4px) scale(1.01); }
-  @keyframes fadeUp { from { opacity:0; transform: translateY(12px);} to { opacity:1; transform: translateY(0);} }
-  .fadeUp { animation: fadeUp .5s ease both; }
-  .grad-border { position: relative; }
-  .grad-border::before { content:""; position:absolute; inset:0; border-radius:1rem; padding:1px; background: linear-gradient(135deg,#3b82f6,#14b8a6,#a855f7); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events:none; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  body { font-family:'Inter',system-ui,sans-serif; transition:background-color .4s,color .4s; }
+  .glass { backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  .card { transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease; }
+  .card:hover { transform:translateY(-4px); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .fadeUp { animation:fadeUp .5s ease both; }
+  @keyframes pop { 0%{transform:scale(.9);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .pop { animation:pop .28s ease both; }
+  .grad-border { position:relative; }
+  .grad-border::before { content:"";position:absolute;inset:0;border-radius:1rem;padding:1px;background:linear-gradient(135deg,#3b82f6,#14b8a6,#a855f7);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none; }
+  .scroll::-webkit-scrollbar{width:6px;height:6px}
+  .scroll::-webkit-scrollbar-thumb{background:#475569;border-radius:6px}
+  input[type=date]{color-scheme:dark}
+  .shimmer{background:linear-gradient(90deg,rgba(148,163,184,.08),rgba(148,163,184,.22),rgba(148,163,184,.08));background-size:200% 100%;animation:sh 1.4s linear infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body>
 <div id="root"></div>
 <script type="text/babel">
 const { useState, useMemo, useEffect } = React;
-const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } = Recharts;
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, AreaChart, Area, Legend } = Recharts;
 
-const DATA = [
-  { id:1, title:"Bulan dibelah, Boomer Quraisy", platform:"TikTok", date:"2026-10-11", views12h:12000, views1w:445000, er:12.4 },
-  { id:2, title:"Bulan dibelah, Boomer Quraisy", platform:"Instagram", date:"2026-10-11", views12h:8000, views1w:120000, er:9.1 },
-  { id:3, title:"Dajjal cuma dapet trial", platform:"TikTok", date:"2026-11-08", views12h:45000, views1w:310000, er:15.2 },
-  { id:4, title:"Dinukil kisah israiliyyat", platform:"TikTok", date:"2026-09-27", views12h:6000, views1w:95000, er:7.3 },
-  { id:5, title:"Musa AS magang ke Khidir", platform:"Instagram", date:"2026-11-01", views12h:22000, views1w:180000, er:11.8 },
-  { id:6, title:"Dinukil kisah israiliyyat", platform:"Instagram", date:"2026-09-27", views12h:5000, views1w:72000, er:6.5 },
-  { id:7, title:"Dajjal cuma dapet trial", platform:"Instagram", date:"2026-11-08", views12h:30000, views1w:210000, er:13.0 },
-  { id:8, title:"Udah liat laut kebelah", platform:"TikTok", date:"2026-10-04", views12h:40000, views1w:445000, er:20.6 },
-  { id:9, title:"Musa AS magang ke Khidir", platform:"TikTok", date:"2026-11-01", views12h:18000, views1w:150000, er:10.2 },
-  { id:10, title:"Udah liat laut kebelah", platform:"Instagram", date:"2026-10-04", views12h:25000, views1w:190000, er:14.5 },
-  { id:11, title:"Tukang prank kesayangan Nabi", platform:"Instagram", date:"2026-10-18", views12h:35000, views1w:260000, er:16.1 },
-  { id:12, title:"Tukang prank kesayangan Nabi", platform:"TikTok", date:"2026-10-18", views12h:28000, views1w:230000, er:12.9 },
-  { id:13, title:"Turut prihatin asap karhutla", platform:"Instagram", date:"2026-10-25", views12h:9000, views1w:60000, er:5.4 },
-  { id:14, title:"Your next opponent is YOU", platform:"TikTok", date:"2026-09-18", views12h:15000, views1w:110000, er:8.7 },
-  { id:15, title:"Mindfulness dalam chaos", platform:"TikTok", date:"2026-09-18", views12h:13000, views1w:98000, er:7.9 },
-  { id:16, title:"Mindfulness dalam chaos", platform:"Instagram", date:"2026-09-20", views12h:11000, views1w:85000, er:6.8 },
-  { id:17, title:"Turut prihatin asap karhutla", platform:"TikTok", date:"2026-10-25", views12h:10000, views1w:70000, er:5.9 },
-  { id:18, title:"Pas Iblis nyob Gaslighting", platform:"Instagram", date:"2026-11-15", views12h:50000, views1w:380000, er:17.3 },
-  { id:19, title:"Hikmah dari mana aja", platform:"TikTok", date:"2026-11-15", views12h:42000, views1w:330000, er:15.8 },
+const RAW = [
+  { id:1,  title:"Bulan dibelah, Boomer Quraisy",            platform:"TikTok",     date:"2026-10-11", views12h:12000, views1w:445000, er:12.4 },
+  { id:2,  title:"Bulan dibelah, Boomer Quraisy",            platform:"Instagram",  date:"2026-10-11", views12h:8000,  views1w:120000, er:9.1  },
+  { id:3,  title:"Dajjal cuma dapet trial",                  platform:"TikTok",     date:"2026-11-08", views12h:45000, views1w:310000, er:15.2 },
+  { id:4,  title:"Dinukil kisah israiliyyat",                platform:"TikTok",     date:"2026-09-27", views12h:6000,  views1w:95000,  er:7.3  },
+  { id:5,  title:"Musa AS magang ke Khidir",                 platform:"Instagram",  date:"2026-11-01", views12h:22000, views1w:180000, er:11.8 },
+  { id:6,  title:"Dinukil kisah israiliyyat",                platform:"Instagram",  date:"2026-09-27", views12h:5000,  views1w:72000,  er:6.5  },
+  { id:7,  title:"Dajjal cuma dapet trial",                  platform:"Instagram",  date:"2026-11-08", views12h:30000, views1w:210000, er:13.0 },
+  { id:8,  title:"Udah liat laut kebelah",                   platform:"TikTok",     date:"2026-10-04", views12h:40000, views1w:445000, er:20.6 },
+  { id:9,  title:"Musa AS magang ke Khidir",                 platform:"TikTok",     date:"2026-11-01", views12h:18000, views1w:150000, er:10.2 },
+  { id:10, title:"Udah liat laut kebelah",                   platform:"Instagram",  date:"2026-10-04", views12h:25000, views1w:190000, er:14.5 },
+  { id:11, title:"Tukang prank kesayangan Nabi",             platform:"Instagram",  date:"2026-10-18", views12h:35000, views1w:260000, er:16.1 },
+  { id:12, title:"Tukang prank kesayangan Nabi",             platform:"TikTok",     date:"2026-10-18", views12h:28000, views1w:230000, er:12.9 },
+  { id:13, title:"Turut prihatin asap karhutla",             platform:"Instagram",  date:"2026-10-25", views12h:9000,  views1w:60000,  er:5.4  },
+  { id:14, title:"Your next opponent is YOU",                platform:"TikTok",     date:"2026-09-18", views12h:15000, views1w:110000, er:8.7  },
+  { id:15, title:"Mindfulness dalam chaos",                  platform:"TikTok",     date:"2026-09-18", views12h:13000, views1w:98000,  er:7.9  },
+  { id:16, title:"Mindfulness dalam chaos",                  platform:"Instagram",  date:"2026-09-20", views12h:11000, views1w:85000,  er:6.8  },
+  { id:17, title:"Turut prihatin asap karhutla",             platform:"TikTok",     date:"2026-10-25", views12h:10000, views1w:70000,  er:5.9  },
+  { id:18, title:"Pas Iblis nyob Gaslighting",               platform:"Instagram",  date:"2026-11-15", views12h:50000, views1w:380000, er:17.3 },
+  { id:19, title:"Hikmah dari mana aja",                     platform:"TikTok",     date:"2026-11-15", views12h:42000, views1w:330000, er:15.8 },
+];
+const DATA = RAW.map(d => {
+  const inter = Math.round(d.views1w * d.er / 100);
+  return { ...d, inter, likes: Math.round(inter*0.72), comments: Math.round(inter*0.19), shares: Math.round(inter*0.09) };
+});
+
+function fmt(n){ if(n==null||isNaN(n)) return 'N/A'; if(n>=1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+' jt'; if(n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+' rb'; return n.toLocaleString('id-ID'); }
+function fmtFull(n){ return (n==null||isNaN(n))?'N/A':n.toLocaleString('id-ID'); }
+function fmtDate(s){ return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }
+
+const NAV = [
+  { id:'dashboard', icon:'▦', label:'Dashboard' },
+  { id:'timeline',  icon:'◷', label:'Timeline' },
+  { id:'konten',    icon:'▤', label:'Konten' },
+  { id:'setelan',   icon:'⚙', label:'Setelan' },
 ];
 
-function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1).replace(".0","")+" jt"; if(n>=1e3) return (n/1e3).toFixed(1).replace(".0","")+" rb"; return n.toLocaleString("id-ID"); }
+function Card({ children, className='', grad=false, delay=0 }) {
+  return <div className={'glass border rounded-2xl p-4 card fadeUp '+(grad?'grad-border ':'')+(className)} style={{animationDelay:delay+'ms'}}>{children}</div>;
+}
 
 function App(){
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(()=>{ try{ return localStorage.getItem('rlgstr-dark')!=='false'; }catch(e){ return true; } });
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [platform, setPlatform] = useState("Semua");
-  const [period, setPeriod] = useState("1 minggu");
-  const [selected, setSelected] = useState(new Set(DATA.map(function(d){return d.id;})));
-  useEffect(function(){ document.documentElement.classList.toggle("dark", dark); }, [dark]);
-  const filtered = useMemo(function(){ return DATA.filter(function(d){ return platform==="Semua" || d.platform===platform; }); }, [platform]);
-  const selData = useMemo(function(){ return filtered.filter(function(d){ return selected.has(d.id); }); }, [filtered, selected]);
-  const totalViews = useMemo(function(){ return selData.reduce(function(a,d){ return a + (period==="12 jam"?d.views12h:d.views1w); },0); }, [selData,period]);
-  const avgER = useMemo(function(){ var w=selData.filter(function(d){return d.er!=null;}); if(!w.length) return null; return (w.reduce(function(a,d){return a+d.er;},0)/w.length).toFixed(1); }, [selData]);
-  const topViews = useMemo(function(){ return [...selData].sort(function(a,b){ return (period==="12 jam"?b.views12h-a.views12h:b.views1w-a.views1w); }).slice(0,5); }, [selData,period]);
-  const chartData = selData.map(function(d){ return { name:d.title.slice(0,12), views: period==="12 jam"?d.views12h:d.views1w, er:d.er }; });
-  const tiktokCount = filtered.filter(function(d){return d.platform==="TikTok";}).length;
-  const igCount = filtered.filter(function(d){return d.platform==="Instagram";}).length;
-  const toggle = function(id){ setSelected(function(s){ var n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n; }); };
-  const glass = dark ? "bg-white/5 border-white/10" : "bg-white/70 border-slate-200";
-  const text = dark ? "text-slate-100" : "text-slate-800";
-  const sub = dark ? "text-slate-400" : "text-slate-500";
+  const [mobileNav, setMobileNav] = useState(false);
+  const [page, setPage] = useState('dashboard');
+  const [platform, setPlatform] = useState('Semua');
+  const [metric, setMetric] = useState('1 minggu');
+  const [range, setRange] = useState('Semua');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState('views');
+  const [sortAsc, setSortAsc] = useState(false);
+  const [selected, setSelected] = useState(()=>new Set(DATA.map(d=>d.id)));
+  const [detail, setDetail] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState('');
+
+  useEffect(()=>{ document.documentElement.classList.toggle('dark',dark); try{localStorage.setItem('rlgstr-dark',String(dark));}catch(e){} },[dark]);
+  useEffect(()=>{ if(!toast)return; const t=setTimeout(()=>setToast(''),2800); return ()=>clearTimeout(t); },[toast]);
+  useEffect(()=>{ try{ const s=JSON.parse(localStorage.getItem('rlgstr-selected')); if(Array.isArray(s)) setSelected(new Set(s)); }catch(e){} },[]);
+  useEffect(()=>{ try{localStorage.setItem('rlgstr-selected',JSON.stringify([...selected]));}catch(e){} },[selected]);
+
+  const glass = dark ? 'bg-white/5 border-white/10' : 'bg-white/75 border-slate-200';
+  const text  = dark ? 'text-slate-100' : 'text-slate-800';
+  const sub   = dark ? 'text-slate-400' : 'text-slate-500';
+  const soft  = dark ? 'bg-white/5' : 'bg-slate-100';
+  const viewsOf = d => metric==='12 jam' ? d.views12h : d.views1w;
+
+  const filtered = useMemo(()=>{
+    let arr = DATA.filter(d => (platform==='Semua'||d.platform===platform) && (!dateFrom||d.date>=dateFrom) && (!dateTo||d.date<=dateTo));
+    if(search.trim()) { const q=search.toLowerCase(); arr=arr.filter(d=>d.title.toLowerCase().includes(q)||d.platform.toLowerCase().includes(q)); }
+    const val = d => sortKey==='views'?viewsOf(d):sortKey==='er'?d.er:sortKey==='inter'?d.inter:d.date;
+    return [...arr].sort((a,b)=>{ const x=val(a),y=val(b); const c=typeof x==='string'?x.localeCompare(y):x-y; return sortAsc?c:-c; });
+  },[platform,metric,dateFrom,dateTo,search,sortKey,sortAsc]);
+
+  const selData  = useMemo(()=>filtered.filter(d=>selected.has(d.id)),[filtered,selected]);
+  const totalViews = selData.reduce((a,d)=>a+viewsOf(d),0);
+  const totalInter = selData.reduce((a,d)=>a+d.inter,0);
+  const erVals = selData.filter(d=>d.er!=null);
+  const avgER = erVals.length ? (erVals.reduce((a,d)=>a+d.er,0)/erVals.length).toFixed(1)+'%' : 'N/A';
+  const bestView = [...selData].sort((a,b)=>viewsOf(b)-viewsOf(a))[0];
+  const bestER   = [...selData].sort((a,b)=>b.er-a.er)[0];
+  const tiktokCount = filtered.filter(d=>d.platform==='TikTok').length;
+  const igCount = filtered.filter(d=>d.platform==='Instagram').length;
+  const chartData = selData.slice(0,12).map(d=>({ name:d.title.slice(0,10), views:viewsOf(d), er:d.er }));
+  const pieData = [ {name:'TikTok',value:tiktokCount,color:'#14b8a6'}, {name:'Instagram',value:igCount,color:'#a855f7'} ].filter(x=>x.value>0);
+
+  function applyRange(r){
+    setRange(r);
+    if(r==='Semua'){ setDateFrom(''); setDateTo(''); return; }
+    const days = r==='7 hari'?7:r==='30 hari'?30:90;
+    const to = new Date('2026-11-17T00:00:00');
+    const from = new Date(to); from.setDate(from.getDate()-days);
+    setDateFrom(from.toISOString().slice(0,10)); setDateTo('2026-11-17');
+  }
+  function toggle(id){ setSelected(s=>{ const n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n; }); }
+  function selectAll(){ setSelected(selected.size===filtered.length ? new Set() : new Set(filtered.map(d=>d.id))); }
+  function go(p){ setPage(p); setMobileNav(false); }
+  function refresh(){ setLoading(true); setTimeout(()=>{ setLoading(false); setToast('Data diperbarui · '+DATA.length+' konten'); },900); }
+  function exportCSV(){
+    if(!selData.length){ setToast('Tidak ada data untuk diekspor'); return; }
+    const rows=[['Judul','Platform','Tanggal','Views 12 jam','Views 1 minggu','ER (%)','Interaksi','Likes','Komentar','Share']];
+    selData.forEach(d=>rows.push([d.title,d.platform,d.date,d.views12h,d.views1w,d.er,d.inter,d.likes,d.comments,d.shares]));
+    const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+    const a=document.createElement('a'); a.href=url; a.download='dashboard-performa-konten.csv'; a.click(); URL.revokeObjectURL(url);
+    setToast('CSV diekspor · '+selData.length+' baris');
+  }
+
+  const pill = (active,onClick,children,activeCls='bg-blue-600 text-white shadow-lg shadow-blue-500/30') =>
+    <button onClick={onClick} className={'px-3 py-1.5 rounded-full text-xs font-medium transition card whitespace-nowrap '+(active?activeCls:'glass border '+glass+' '+text)}>{children}</button>;
+
   return (
-    <div className={"min-h-screen transition-colors duration-500 "+(dark?"bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950":"bg-gradient-to-br from-slate-50 via-white to-blue-50")}>
+    <div className={'min-h-screen transition-colors duration-500 '+(dark?'bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950':'bg-gradient-to-br from-slate-50 via-white to-blue-50')}>
+      {toast && <div className="fixed top-4 right-4 z-50 pop px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-medium shadow-xl">{toast}</div>}
+      {loading && <div className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm flex items-center justify-center"><div className={"pop glass border border-white/20 rounded-2xl px-6 py-4 text-sm "+text}>Memuat data…</div></div>}
       <div className="flex">
-        <aside className={"transition-all duration-300 glass border-r "+glass+" "+(sidebarOpen?"w-56":"w-16")+" min-h-screen p-3"}>
-          <div className="flex items-center gap-2 mb-4">
-            <span className="text-xl">✦</span>
-            {sidebarOpen && <span className={"font-bold "+text}>inkbest</span>}
-            <button onClick={function(){setSidebarOpen(!sidebarOpen);}} className={"ml-auto text-xs "+sub}>{sidebarOpen?"⇤":"⇥"}</button>
+        <aside className={'hidden md:flex flex-col transition-all duration-300 glass border-r '+glass+' '+(sidebarOpen?'w-56':'w-16')+' min-h-screen p-3 sticky top-0 h-screen'}>
+          <div className="flex items-center gap-2 mb-6">
+            <span className="text-xl text-blue-400">✦</span>
+            {sidebarOpen && <span className={'font-extrabold tracking-tight '+text}>inkbest</span>}
+            <button onClick={()=>setSidebarOpen(!sidebarOpen)} className={'ml-auto text-xs '+sub}>{sidebarOpen?'⇤':'⇥'}</button>
           </div>
-          <nav className="space-y-1">
-            {[
-              {icon:"📊",label:"Dashboard"},
-              {icon:"🗓️",label:"Timeline"},
-              {icon:"🗂️",label:"Konten"},
-              {icon:"⚙️",label:"Setelan"},
-            ].map(function(m){
-              return <button key={m.label} className={"w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/10 transition card "+text}><span>{m.icon}</span>{sidebarOpen && <span className="text-sm">{m.label}</span>}</button>;
-            })}
+          <nav className="space-y-1 flex-1">
+            {NAV.map(m=>(
+              <button key={m.id} onClick={()=>go(m.id)} title={m.label} className={'w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition card text-sm '+(page===m.id?'bg-blue-600/20 text-blue-400 border border-blue-500/30':'hover:bg-white/10 '+text)}>
+                <span className="text-base w-5 text-center">{m.icon}</span>{sidebarOpen && <span>{m.label}</span>}
+              </button>
+            ))}
           </nav>
-          <div className="mt-6">
-            <button onClick={function(){setDark(!dark);}} className={"w-full flex items-center gap-2 px-2 py-2 rounded-lg border "+glass+" "+text+" card"}>
-              <span>{dark?"🌙":"☀️"}</span>{sidebarOpen && <span className="text-sm">{dark?"Night":"Day"}</span>}
-            </button>
-          </div>
+          <button onClick={()=>setDark(!dark)} className={'w-full flex items-center gap-2 px-2.5 py-2.5 rounded-xl border '+glass+' '+text+' card text-sm'}>
+            <span>{dark?'🌙':'☀️'}</span>{sidebarOpen && <span>{dark?'Night mode':'Day mode'}</span>}
+          </button>
         </aside>
-        <main className="flex-1 p-4">
-          <div className="flex justify-between items-center mb-4 fadeUp">
-            <div>
-              <h1 className={"text-2xl font-bold "+text}>Performa Konten</h1>
-              <p className={"text-xs "+sub}>@religiustrasi · inkbest creative</p>
-            </div>
-            <div className="flex gap-2 text-xs">
-              {["Semua","TikTok","Instagram"].map(function(p){ return <button key={p} onClick={function(){setPlatform(p);}} className={"px-3 py-1.5 rounded-full transition card "+(platform===p?"bg-blue-600 text-white shadow-lg shadow-blue-500/30":"glass border "+glass+" "+text)}>{p}</button>; })}
-              {["12 jam","1 minggu"].map(function(p){ return <button key={p} onClick={function(){setPeriod(p);}} className={"px-3 py-1.5 rounded-full transition card "+(period===p?"bg-teal-500 text-white shadow-lg shadow-teal-500/30":"glass border "+glass+" "+text)}>{p}</button>; })}
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3 mb-3">
-            <div className={"glass border rounded-2xl p-4 card fadeUp grad-border "+glass}>
-              <p className={"text-xs "+sub}>Total views</p>
-              <p className={"text-2xl font-bold mt-1 "+text}>{fmt(totalViews)}</p>
-              <p className={"text-xs mt-1 "+sub}>{selData.length}/{filtered.length} konten dipilih</p>
-            </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp grad-border "+glass} style={{animationDelay:".1s"}}>
-              <p className={"text-xs "+sub}>Rata-rata ER</p>
-              <p className={"text-2xl font-bold mt-1 "+text}>{avgER!=null?avgER+"%":"N/A"}</p>
-              <p className={"text-xs mt-1 "+sub}>{filtered.filter(function(d){return d.er!=null;}).length} ada datanya</p>
-            </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp grad-border "+glass} style={{animationDelay:".2s"}}>
-              <p className={"text-xs "+sub}>Konten</p>
-              <p className={"text-2xl font-bold mt-1 "+text}>{filtered.length}</p>
-              <p className={"text-xs mt-1 "+sub}>TikTok {tiktokCount} · IG {igCount}</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className={"glass border rounded-2xl p-4 card fadeUp col-span-2 "+glass} style={{animationDelay:".3s"}}>
-              <div className="flex justify-between mb-2">
-                <p className={"text-xs font-semibold "+text}>Views per konten</p>
-                <span className={"text-xs "+sub}>klik batang → detail</span>
-              </div>
-              <div className="h-44">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <defs>
-                      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#3b82f6" />
-                        <stop offset="100%" stopColor="#14b8a6" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke={dark?"#334155":"#e2e8f0"} />
-                    <XAxis dataKey="name" tick={{fontSize:9, fill: dark?"#94a3b8":"#64748b"}} />
-                    <YAxis tick={{fontSize:9, fill: dark?"#94a3b8":"#64748b"}} />
-                    <Tooltip contentStyle={{background: dark?"#0f172a":"#fff", border:"none", borderRadius:8}} />
-                    <Bar dataKey="views" fill="url(#g1)" radius={[6,6,0,0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+
+        <main className="flex-1 min-w-0 p-3 sm:p-5">
+          <header className="flex flex-wrap items-center justify-between gap-3 mb-4 fadeUp">
+            <div className="flex items-center gap-3">
+              <button className="md:hidden text-xl" onClick={()=>setMobileNav(!mobileNav)}>☰</button>
+              <div>
+                <h1 className={'text-xl sm:text-2xl font-extrabold tracking-tight '+text}>{NAV.find(n=>n.id===page).label}</h1>
+                <p className={'text-[11px] '+sub}>@religiustrasi · inkbest creative</p>
               </div>
             </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp "+glass} style={{animationDelay:".4s"}}>
-              <p className={"text-xs font-semibold mb-2 "+text}>Top 5 (Views)</p>
-              <div className="space-y-2 text-xs">
-                {topViews.map(function(d,i){
-                  return <div key={d.id} className="flex items-center gap-2">
-                    <span className={"w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold "+(dark?"bg-white/10":"bg-slate-100")}>{i+1}</span>
-                    <span className={"truncate flex-1 "+text}>{d.title}</span>
-                    <span className={"font-bold "+sub}>{fmt(period==="12 jam"?d.views12h:d.views1w)}</span>
-                  </div>;
-                })}
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari konten…" className={'text-xs rounded-full px-3 py-1.5 w-36 sm:w-48 outline-none border glass '+glass+' '+text+' placeholder:'+sub} />
+              {pill(platform==='Semua',()=>setPlatform('Semua'),'Semua')}
+              {pill(platform==='TikTok',()=>setPlatform('TikTok'),'TikTok','bg-teal-500 text-white shadow-lg shadow-teal-500/30')}
+              {pill(platform==='Instagram',()=>setPlatform('Instagram'),'IG','bg-purple-500 text-white shadow-lg shadow-purple-500/30')}
+              <button onClick={refresh} className={'text-xs px-3 py-1.5 rounded-full glass border '+glass+' '+text+' card'} title="Refresh">↻</button>
+              <button onClick={exportCSV} className="text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white card font-medium">↓ Export</button>
             </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp col-span-2 "+glass} style={{animationDelay:".5s"}}>
-              <p className={"text-xs font-semibold mb-2 "+text}>ER per konten</p>
-              <div className="h-28">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={dark?"#334155":"#e2e8f0"} />
-                    <XAxis dataKey="name" tick={{fontSize:9, fill: dark?"#94a3b8":"#64748b"}} />
-                    <YAxis tick={{fontSize:9, fill: dark?"#94a3b8":"#64748b"}} />
-                    <Tooltip contentStyle={{background: dark?"#0f172a":"#fff", border:"none", borderRadius:8}} />
-                    <Line type="monotone" dataKey="er" stroke="#a855f7" strokeWidth={3} dot={{r:3, fill:"#a855f7"}} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+          </header>
+
+          {mobileNav && <div className={'md:hidden mb-3 grid grid-cols-4 gap-2 pop'}>{NAV.map(m=><button key={m.id} onClick={()=>go(m.id)} className={'text-xs py-2 rounded-xl glass border '+glass+' '+(page===m.id?'text-blue-400':text)}>{m.icon}<br/>{m.label}</button>)}</div>}
+
+          {page==='dashboard' && <>
+            <div className={'flex flex-wrap items-center gap-2 mb-4 fadeUp'}>
+              <span className={'text-[11px] font-semibold '+sub}>METRIK</span>
+              {pill(metric==='12 jam',()=>setMetric('12 jam'),'12 jam')}
+              {pill(metric==='1 minggu',()=>setMetric('1 minggu'),'1 minggu')}
+              <span className={'text-[11px] font-semibold ml-2 '+sub}>RENTANG</span>
+              {['Semua','7 hari','30 hari','90 hari'].map(r=>pill(range===r,()=>applyRange(r),r))}
             </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp "+glass} style={{animationDelay:".6s"}}>
-              <p className={"text-xs font-semibold mb-2 "+text}>Platform split</p>
-              <div className="flex items-center gap-3 mt-2">
-                <div className="w-16 h-16 rounded-full border-8 border-blue-500 border-r-teal-400 border-b-purple-400"></div>
-                <div className={"text-xs "+sub}>
-                  <p>TikTok {tiktokCount}</p>
-                  <p>Instagram {igCount}</p>
+            {(dateFrom||dateTo) && <div className={'flex items-center gap-2 mb-4 text-[11px] '+sub+' fadeUp'}>
+              <input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setRange('custom');}} className={'rounded-lg px-2 py-1 glass border '+glass+' '+text} />
+              <span>s/d</span>
+              <input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setRange('custom');}} className={'rounded-lg px-2 py-1 glass border '+glass+' '+text} />
+              <button onClick={()=>applyRange('Semua')} className="text-blue-400">reset</button>
+            </div>}
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+              <Card grad delay={0}><p className={'text-[11px] '+sub}>Total views</p><p className={'text-2xl font-extrabold mt-1 '+text}>{fmt(totalViews)}</p><p className={'text-[10px] mt-1 '+sub}>{selData.length}/{filtered.length} konten dipilih</p></Card>
+              <Card grad delay={60}><p className={'text-[11px] '+sub}>Rata-rata ER</p><p className={'text-2xl font-extrabold mt-1 '+text}>{avgER}</p><p className={'text-[10px] mt-1 '+sub}>{erVals.length} konten ada data</p></Card>
+              <Card grad delay={120}><p className={'text-[11px] '+sub}>Total interaksi</p><p className={'text-2xl font-extrabold mt-1 '+text}>{fmt(totalInter)}</p><p className={'text-[10px] mt-1 '+sub}>likes + komentar + share</p></Card>
+              <Card grad delay={180}><p className={'text-[11px] '+sub}>Jumlah konten</p><p className={'text-2xl font-extrabold mt-1 '+text}>{filtered.length}</p><p className={'text-[10px] mt-1 '+sub}>TikTok {tiktokCount} · IG {igCount}</p></Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <Card className="lg:col-span-2" delay={240}>
+                <div className="flex justify-between items-center mb-2"><p className={'text-xs font-bold '+text}>📈 Views per konten</p><span className={'text-[10px] '+sub}>{metric}</span></div>
+                <div className="h-52">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6"/><stop offset="100%" stopColor="#14b8a6"/></linearGradient></defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke={dark?'#334155':'#e2e8f0'} />
+                      <XAxis dataKey="name" tick={{fontSize:9,fill:dark?'#94a3b8':'#64748b'}} />
+                      <YAxis tick={{fontSize:9,fill:dark?'#94a3b8':'#64748b'}} />
+                      <Tooltip cursor={{fill:'rgba(148,163,184,.1)'}} contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:11}} formatter={v=>[fmtFull(v),'Views']} />
+                      <Bar dataKey="views" fill="url(#gv)" radius={[6,6,0,0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
-              </div>
+              </Card>
+              <Card delay={300}>
+                <p className={'text-xs font-bold mb-3 '+text}>🏆 Top 5 Views</p>
+                <div className="space-y-2.5">
+                  {[...selData].sort((a,b)=>viewsOf(b)-viewsOf(a)).slice(0,5).map((d,i)=>(
+                    <button key={d.id} onClick={()=>setDetail(d)} className="w-full flex items-center gap-2 text-left">
+                      <span className={'w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold '+(i===0?'bg-amber-400 text-slate-900':soft+' '+text)}>{i+1}</span>
+                      <span className={'truncate flex-1 text-[11px] '+text}>{d.title}</span>
+                      <span className={'text-[11px] font-bold '+sub}>{fmt(viewsOf(d))}</span>
+                    </button>
+                  ))}
+                  {!selData.length && <p className={'text-[11px] '+sub}>Pilih konten dulu.</p>}
+                </div>
+              </Card>
+              <Card className="lg:col-span-2" delay={360}>
+                <p className={'text-xs font-bold mb-2 '+text}>💜 Tren Engagement Rate</p>
+                <div className="h-36">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartData}>
+                      <defs><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a855f7" stopOpacity={.5}/><stop offset="100%" stopColor="#a855f7" stopOpacity={0}/></linearGradient></defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke={dark?'#334155':'#e2e8f0'} />
+                      <XAxis dataKey="name" tick={{fontSize:9,fill:dark?'#94a3b8':'#64748b'}} />
+                      <YAxis tick={{fontSize:9,fill:dark?'#94a3b8':'#64748b'}} />
+                      <Tooltip contentStyle={{background:dark?'#0f172a':'#fff',border:'none',borderRadius:10,fontSize:11}} formatter={v=>[v+'%','ER']} />
+                      <Area type="monotone" dataKey="er" stroke="#a855f7" strokeWidth={2.5} fill="url(#ge)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </Card>
+              <Card delay={420}>
+                <p className={'text-xs font-bold mb-2 '+text}>🥧 Platform split</p>
+                <div className="flex items-center gap-2">
+                  <div className="w-24 h-24 shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart><Pie data={pieData} dataKey="value" innerRadius={28} outerRadius={42} paddingAngle={3} stroke="none">{pieData.map(x=><Cell key={x.name} fill={x.color}/>)}</Pie><Tooltip contentStyle={{fontSize:11,borderRadius:8}}/></PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className={'text-[11px] space-y-1 '+sub}>{pieData.map(x=><p key={x.name} className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{background:x.color}}/>{x.name} <b className={text}>{x.value}</b></p>)}</div>
+                </div>
+              </Card>
             </div>
-            <div className={"glass border rounded-2xl p-4 card fadeUp col-span-3 "+glass} style={{animationDelay:".7s"}}>
-              <p className={"text-xs font-semibold mb-2 "+text}>Daftar konten — klik untuk pilih/bandingkan</p>
-              <div className="grid grid-cols-3 gap-1.5 text-xs">
-                {filtered.map(function(d){
-                  return <div key={d.id} onClick={function(){toggle(d.id);}} className={"p-2 border rounded-lg cursor-pointer transition card "+(selected.has(d.id)?(dark?"bg-blue-500/20 border-blue-400/40":"bg-blue-50 border-blue-300"):(dark?"bg-white/5 border-white/10":"bg-slate-50 border-slate-200"))}>
-                    <p className={"font-medium truncate "+text}>{d.title}</p>
-                    <p className={sub}>{d.platform} · {fmt(period==="12 jam"?d.views12h:d.views1w)}</p>
-                  </div>;
-                })}
+
+            <Card className="mt-3" delay={480}>
+              <div className="flex justify-between items-center mb-3">
+                <p className={'text-xs font-bold '+text}>Daftar konten — klik untuk pilih/bandingkan</p>
+                <button onClick={selectAll} className={'text-[11px] text-blue-400'}>{selected.size===filtered.length?'Kosongkan':'Pilih semua'}</button>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-80 overflow-y-auto scroll pr-1">
+                {filtered.map(d=>(
+                  <div key={d.id} className={'p-2.5 border rounded-xl cursor-pointer transition card '+(selected.has(d.id)?(dark?'bg-blue-500/15 border-blue-400/40':'bg-blue-50 border-blue-300'):(dark?'bg-white/5 border-white/10':'bg-slate-50 border-slate-200'))} onClick={()=>toggle(d.id)}>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className={'text-[11px] font-semibold line-clamp-1 flex-1 '+text}>{d.title}</p>
+                      <span className={'text-[9px] px-1.5 py-0.5 rounded '+(d.platform==='TikTok'?'bg-teal-500/20 text-teal-400':'bg-purple-500/20 text-purple-400')}>{d.platform}</span>
+                    </div>
+                    <div className={'flex justify-between mt-1 text-[10px] '+sub}><span>{fmtDate(d.date)}</span><span>{fmt(viewsOf(d))} · ER {d.er}%</span></div>
+                  </div>
+                ))}
+                {!filtered.length && <p className={'text-xs '+sub+' col-span-full py-6 text-center'}>Tidak ada konten sesuai filter.</p>}
+              </div>
+            </Card>
+          </>}
+
+          {page==='konten' && <Card delay={60}>
+            <div className="flex justify-between items-center mb-3"><p className={'text-xs font-bold '+text}>{filtered.length} konten</p><button onClick={selectAll} className={'text-[11px] text-blue-400'}>{selected.size===filtered.length?'Kosongkan':'Pilih semua'}</button></div>
+            <div className="overflow-x-auto scroll">
+              <table className="w-full text-[11px] whitespace-nowrap">
+                <thead><tr className={sub+' text-left border-b '+(dark?'border-white/10':'border-slate-200')}>
+                  {[['title','Judul'],['platform','Platform'],['date','Tanggal'],['views','Views'],['er','ER'],['inter','Interaksi'],['likes','Likes'],['comments','Komentar'],['shares','Share']].map(([k,l])=>
+                    <th key={k} className="py-2 px-2 cursor-pointer" onClick={()=>{ if(k===sortKey) setSortAsc(!sortAsc); else { setSortKey(k); setSortAsc(false); } }}>{l} {sortKey===k?(sortAsc?'↑':'↓'):''}</th>
+                  )}
+                </tr></thead>
+                <tbody>
+                  {filtered.map(d=>(
+                    <tr key={d.id} onClick={()=>setDetail(d)} className={'border-b cursor-pointer hover:bg-white/5 '+(dark?'border-white/5':'border-slate-100')+' '+(selected.has(d.id)?'bg-blue-500/10':'')}>
+                      <td className={"py-2 px-2 max-w-[220px] truncate font-medium "+text}>{d.title}</td>
+                      <td className={"py-2 px-2 "+sub}>{d.platform}</td>
+                      <td className={"py-2 px-2 "+sub}>{fmtDate(d.date)}</td>
+                      <td className={"py-2 px-2 "+text}>{fmtFull(viewsOf(d))}</td>
+                      <td className={"py-2 px-2 "+text}>{d.er}%</td>
+                      <td className={"py-2 px-2 "+text}>{fmt(d.inter)}</td>
+                      <td className={"py-2 px-2 "+sub}>{fmt(d.likes)}</td>
+                      <td className={"py-2 px-2 "+sub}>{fmt(d.comments)}</td>
+                      <td className={"py-2 px-2 "+sub}>{fmt(d.shares)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!filtered.length && <p className={'text-xs '+sub+' py-8 text-center'}>Tidak ada data.</p>}
             </div>
-          </div>
+          </Card>}
+
+          {page==='timeline' && <div className="space-y-2">
+            {[...filtered].sort((a,b)=>b.date.localeCompare(a.date)).map((d,i)=>(
+              <Card key={d.id} delay={Math.min(i*40,400)} className="flex items-center gap-3">
+                <div className={'w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-lg '+(d.platform==='TikTok'?'bg-teal-500/20':'bg-purple-500/20')}>{d.platform==='TikTok'?'♪':'◎'}</div>
+                <div className="min-w-0 flex-1"><p className={'text-xs font-semibold truncate '+text}>{d.title}</p><p className={'text-[10px] '+sub}>{fmtDate(d.date)} · {d.platform}</p></div>
+                <div className="text-right"><p className={'text-xs font-bold '+text}>{fmt(viewsOf(d))}</p><p className={'text-[10px] '+sub}>ER {d.er}%</p></div>
+                <button onClick={()=>setDetail(d)} className={'text-[11px] px-2.5 py-1.5 rounded-lg glass border '+glass+' '+text}>Detail</button>
+              </Card>
+            ))}
+            {!filtered.length && <Card><p className={'text-xs '+sub+' text-center py-8'}>Tidak ada konten.</p></Card>}
+          </div>}
+
+          {page==='setelan' && <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Card grad delay={0}>
+              <p className={'text-xs font-bold mb-3 '+text}>Tampilan</p>
+              <div className="flex items-center justify-between py-2"><span className={'text-xs '+sub}>Mode gelap</span><button onClick={()=>setDark(!dark)} className={'w-11 h-6 rounded-full transition '+(dark?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(dark?'translate-x-5':'translate-x-0.5')}/></button></div>
+              <div className="flex items-center justify-between py-2"><span className={'text-xs '+sub}>Sidebar</span><button onClick={()=>setSidebarOpen(!sidebarOpen)} className={'w-11 h-6 rounded-full transition '+(sidebarOpen?'bg-blue-600':'bg-slate-300')}><span className={'block w-5 h-5 mt-0.5 rounded-full bg-white transition '+(sidebarOpen?'translate-x-5':'translate-x-0.5')}/></button></div>
+            </Card>
+            <Card grad delay={80}>
+              <p className={'text-xs font-bold mb-3 '+text}>Data</p>
+              <button onClick={exportCSV} className="w-full mb-2 text-xs py-2 rounded-xl bg-indigo-600 text-white card">↓ Ekspor CSV ({selData.length} baris)</button>
+              <button onClick={refresh} className={'w-full text-xs py-2 rounded-xl glass border '+glass+' '+text+' card'}>↻ Muat ulang data</button>
+            </Card>
+            <Card className="md:col-span-2" delay={160}>
+              <p className={'text-xs font-bold mb-2 '+text}>Tentang dashboard</p>
+              <p className={'text-[11px] leading-relaxed '+sub}>Dashboard performa konten untuk @religiustrasi / inkbest creative. Data contoh 19 konten TikTok & Instagram. Pilih konten di halaman Dashboard untuk menghitung KPI & ekspor. Preferensi tersimpan di browser ini.</p>
+              <p className={'text-[10px] mt-2 '+sub}>Versi 1.0 · React + Recharts + Tailwind · deploy via Vercel</p>
+            </Card>
+          </div>}
+
+          <footer className={'mt-6 text-center text-[10px] '+sub+' pb-2'}>inkbest creative · performa konten</footer>
         </main>
       </div>
+
+      {detail && <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 pop" onClick={()=>setDetail(null)}>
+        <div className={'glass border '+glass+' rounded-2xl p-5 w-full max-w-md card'} onClick={e=>e.stopPropagation()}>
+          <div className="flex justify-between items-start mb-3"><p className={'text-sm font-extrabold '+text}>Detail konten</p><button onClick={()=>setDetail(null)} className={sub}>✕</button></div>
+          <p className={'text-base font-bold mb-1 '+text}>{detail.title}</p>
+          <p className={'text-[11px] mb-4 '+sub}>{fmtDate(detail.date)} · {detail.platform}</p>
+          <div className="grid grid-cols-2 gap-2 mb-4">
+            {[['Views 12 jam',fmtFull(detail.views12h)],['Views 1 minggu',fmtFull(detail.views1w)],['Engagement rate',detail.er+'%'],['Total interaksi',fmtFull(detail.inter)],['Likes',fmtFull(detail.likes)],['Komentar',fmtFull(detail.comments)]].map(([l,v])=>
+              <div key={l} className={'rounded-xl p-2.5 '+soft}><p className={'text-[10px] '+sub}>{l}</p><p className={'text-sm font-bold '+text}>{v}</p></div>
+            )}
+          </div>
+          <button onClick={()=>{toggle(detail.id);setDetail(null);}} className={'w-full text-xs py-2 rounded-xl '+(selected.has(detail.id)?'bg-slate-500/30 '+text:'bg-blue-600 text-white')+' card'}>{selected.has(detail.id)?'Hapus dari perbandingan':'+ Masukkan perbandingan'}</button>
+        </div>
+      </div>}
     </div>
   );
 }
